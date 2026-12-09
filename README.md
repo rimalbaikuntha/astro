@@ -37,10 +37,12 @@ Everything personal lives in **`js/config.js`**. Nothing else needs editing to g
 
 | What | Where | Placeholder now |
 |---|---|---|
-| Phone / WhatsApp / Viber | `contact.phone`, `contact.phoneDial`, `contact.whatsapp`, `contact.viber` | `9800000000` |
-| Email | `contact.email` | `jyotish.ghimire@example.com` |
-| Address, hours, map link | `contact.*` | New Baneshwor, Kathmandu |
-| eSewa / Khalti / bank | `payment.*` | `9800000000`, Nabil Bank |
+| Phone / WhatsApp / Viber | `contact.phone`, `contact.phoneDial`, `contact.whatsapp`, `contact.viber` | set — `+977-9841589009` |
+| Email | `contact.email` | set — `baikunthareemal@gmail.com` |
+| Address and map link | `contact.addressNe/En`, `contact.mapsUrl` | set — Baniyatar, Kathmandu |
+| Consultation hours | `contact.hoursNe`, `contact.hoursEn` | Sun–Fri 7 AM – 7 PM (guess) |
+| eSewa / Khalti ID | `payment.esewaId`, `payment.khaltiId` | `9841589009` — **confirm** |
+| Bank details | `payment.bankName/Account/Branch` | empty; row hides until filled |
 | Years of practice, consultations | `astrologer.experienceYears`, `astrologer.consultations` | 25, 12000 |
 | Training and credentials | `astrologer.creditsNe`, `astrologer.creditsEn` | generic lines |
 | Services and prices | `services[]` | 8 services, NPR 1,000–5,100 |

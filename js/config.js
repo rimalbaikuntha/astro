@@ -26,28 +26,28 @@ window.SITE_CONFIG = {
     ]
   },
 
-  /* --- सम्पर्क / Contact. REPLACE with real numbers --- */
+  /* --- सम्पर्क / Contact --- */
   contact: {
-    phone: '+977 9800000000',
-    phoneDial: '+9779800000000',
-    whatsapp: '9779800000000',      // country code + number, no +, no spaces
-    viber: '+9779800000000',
-    email: 'jyotish.ghimire@example.com',
-    addressNe: 'न्यू बानेश्वर, काठमाडौं, नेपाल',
-    addressEn: 'New Baneshwor, Kathmandu, Nepal',
+    phone: '+977-9841589009',
+    phoneDial: '+9779841589009',
+    whatsapp: '9779841589009',      // country code + number, no +, no spaces
+    viber: '+9779841589009',
+    email: 'baikunthareemal@gmail.com',
+    addressNe: 'बानियाँटार, काठमाडौं, नेपाल',
+    addressEn: 'Baniyatar, Kathmandu, Nepal',
     hoursNe: 'आइतबार–शुक्रबार · बिहान ७:०० – बेलुका ७:००',
     hoursEn: 'Sunday–Friday · 7:00 AM – 7:00 PM',
-    mapsUrl: 'https://maps.google.com/?q=New+Baneshwor+Kathmandu'
+    mapsUrl: 'https://maps.google.com/?q=Baniyatar+Kathmandu+Nepal'
   },
 
   /* --- भुक्तानी / Payment. QR is uploaded from the admin page --- */
   payment: {
-    esewaId: '9800000000',
+    esewaId: '9841589009',          // CONFIRM: eSewa IDs are normally the mobile number
     esewaName: 'Dev Prasad Ghimire',
-    khaltiId: '9800000000',
-    bankName: 'Nabil Bank Ltd.',
-    bankAccount: '0000000000000000',
-    bankBranch: 'New Baneshwor',
+    khaltiId: '9841589009',         // CONFIRM
+    bankName: '',                   // left blank: fill in, or the row stays hidden
+    bankAccount: '',
+    bankBranch: '',
     currency: 'NPR'
   },
 
