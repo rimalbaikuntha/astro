@@ -40,8 +40,8 @@ Everything personal lives in **`js/config.js`**. Nothing else needs editing to g
 |---|---|---|
 | Phone / WhatsApp / Viber | `contact.phone`, `contact.phoneDial`, `contact.whatsapp`, `contact.viber` | set — `+977-9841589009` |
 | Email | `contact.email` | set — `baikunthareemal@gmail.com` |
-| Address | `contact.addressNe/En` | set — Jalpa Chok, Baniyatar, Kathmandu |
-| Map pin | `contact.lat`, `contact.lng` | set — 27.747577, 85.317618 (Jalpa Chok). Both map buttons are built from these two numbers; no other link to edit. |
+| Address | `contact.addressNe/En` | set — near Jalpa Chok, Baniyatar, Kathmandu |
+| Map pin | `contact.lat`, `contact.lng` | set — 27.747577, 85.317618 (near Jalpa Chok). Both map buttons are built from these two numbers; no other link to edit. |
 | Consultation hours | `contact.hoursNe`, `contact.hoursEn` | Sun–Fri 7 AM – 7 PM (guess) |
 | eSewa / Khalti ID | `payment.esewaId`, `payment.khaltiId` | `9841589009` — **confirm** |
 | Bank details | `payment.bankName/Account/Branch` | empty; row hides until filled |

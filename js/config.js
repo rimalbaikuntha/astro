@@ -33,8 +33,8 @@ window.SITE_CONFIG = {
     whatsapp: '9779841589009',      // country code + number, no +, no spaces
     viber: '+9779841589009',
     email: 'baikunthareemal@gmail.com',
-    addressNe: 'जल्पा चोक, बानियाँटार, काठमाडौं, नेपाल',
-    addressEn: 'Jalpa Chok, Baniyatar, Kathmandu, Nepal',
+    addressNe: 'जालपा चोक नजिकै, बानियाँटार, काठमाडौं, नेपाल',
+    addressEn: 'Near Jalpa Chok, Baniyatar, Kathmandu, Nepal',
     hoursNe: 'आइतबार–शुक्रबार · बिहान ७:०० – बेलुका ७:००',
     hoursEn: 'Sunday–Friday · 7:00 AM – 7:00 PM',
     // नक्सा / Map — यी दुई संख्या बाहेक अर्को केही बद्लनु पर्दैन।
