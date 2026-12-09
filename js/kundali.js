@@ -204,7 +204,7 @@
       lines.forEach(function (ln, idx) {
         var y = top + (idx + 1) * lh + 4;
         var txt = ln.map(function (p) {
-          return (L() === 'ne' ? p.shortNe : p.shortEn) + (p.retro ? 'ᐧ' : '');
+          return (L() === 'ne' ? p.shortNe : p.shortEn) + (p.retro ? 'ᴿ' : '');
         }).join(' ');
         var cls = 'pl' + (ln.some(function (p) { return p.key === 'Asc'; }) ? ' asc' : '');
         s.push('<text class="' + cls + '" x="' + xy[0] + '" y="' + y + '" text-anchor="middle">' +

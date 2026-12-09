@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ne" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ग्राहक व्यवस्थापन — ज्योतिष देव प्रसाद घिमिरे</title>
+<meta name="claude:search" content="The private admin page of a Nepali astrologer's website: a passcode gate, then tiles for bookings, pending work and money received, a filterable bookings table with status editing and WhatsApp links, a customer list grouped by phone, and settings for the payment QR and account IDs. Bilingual Nepali and English. Also called a customer management dashboard or booking back office.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#22265c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martel:wght@400;700;800&family=Mukta:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin">
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="index.html">
+      <span class="sigil" data-sigil aria-hidden="true">दे</span>
+      <span class="brand-text">
+        <span class="brand-name" data-a="title">ग्राहक व्यवस्थापन</span>
+        <span class="brand-role" data-name>ज्योतिष देव प्रसाद घिमिरे</span>
+      </span>
+    </a>
+    <div class="bar-tools">
+      <a class="btn btn-ghost btn-sm" href="index.html" data-a="site">वेबसाइट</a>
+      <button type="button" class="icon-btn lang-btn" id="lang-btn" aria-label="Switch language">EN</button>
+      <button type="button" class="icon-btn" id="theme-btn" aria-label="Switch theme">☾</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="logout-btn" data-a="logout">बाहिरिनुहोस्</button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= login ================= -->
+<div class="login-wrap" id="admin-login">
+  <div class="panel login-card">
+    <div class="panel-head"><h3 data-a="title">ग्राहक व्यवस्थापन</h3></div>
+    <div class="panel-body">
+      <form id="login-form">
+        <div class="field">
+          <label for="login-pass" data-a="pass">प्रवेश कोड</label>
+          <input type="password" id="login-pass" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:16px" data-a="login">प्रवेश</button>
+      </form>
+      <p class="hint" style="margin-top:14px" data-a="loginNote"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= app ================= -->
+<main class="section" id="admin-app" hidden style="border:0">
+  <div class="wrap">
+
+    <div class="section-head" style="margin-bottom:22px">
+      <h1 class="section-title" data-a="title">ग्राहक व्यवस्थापन</h1>
+      <p class="section-sub" data-a="sub"></p>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab on" data-tab="bookings" data-a="tabBookings">बुकिङ</button>
+      <button type="button" class="tab" data-tab="customers" data-a="tabCustomers">ग्राहक</button>
+      <button type="button" class="tab" data-tab="settings" data-a="tabSettings">सेटिङ</button>
+    </div>
+
+    <div class="toolbar" id="filter-bar">
+      <input type="text" id="f-q" data-a-ph="search" aria-label="Search">
+      <select id="f-status" aria-label="Filter by status"></select>
+      <select id="f-service" aria-label="Filter by service"></select>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost btn-sm" id="exp-csv" data-a="exportCsv">CSV निर्यात</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="exp-json" data-a="backup">ब्याकअप</button>
+      <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+        <span data-a="restore">पुनर्स्थापना</span>
+        <input type="file" id="imp-json" accept="application/json,.json" style="display:none">
+      </label>
+    </div>
+
+    <!-- bookings -->
+    <section id="panel-bookings">
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr>
+            <th data-a="thId">नम्बर</th><th data-a="thDate">मिति</th><th data-a="thName">नाम</th>
+            <th data-a="thPhone">फोन</th><th data-a="thSvc">सेवा</th><th data-a="thAmt">रकम</th>
+            <th data-a="thPay">भुक्तानी</th><th data-a="thStatus">अवस्था</th><th data-a="thAct">कार्य</th>
+          </tr></thead>
+          <tbody id="bk-rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="bk-empty" hidden>
+        <div class="empty-mark" aria-hidden="true">◇</div>
+        <p></p>
+      </div>
+    </section>
+
+    <!-- customers -->
+    <section id="panel-customers" hidden>
+      <div class="table-scroll">
+        <table class="data">
+          <thead><tr>
+            <th data-a="thName">नाम</th><th data-a="thPhone">फोन</th><th data-a="thBookings">बुकिङ</th>
+            <th data-a="thSpent">तिरेको</th><th data-a="thSvc">सेवा</th><th data-a="thLast">पछिल्लो</th>
+            <th data-a="thAct">कार्य</th>
+          </tr></thead>
+          <tbody id="cs-rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="cs-empty" hidden>
+        <div class="empty-mark" aria-hidden="true">◇</div>
+        <p></p>
+      </div>
+    </section>
+
+    <!-- settings -->
+    <section id="panel-settings" hidden>
+      <div class="grid-2" style="align-items:start">
+
+        <div class="panel">
+          <div class="panel-head"><h3 data-a="setQr">भुक्तानी QR</h3></div>
+          <div class="panel-body">
+            <p class="hint" style="margin-bottom:14px" data-a="setQrHelp"></p>
+            <div id="set-qr-preview"></div>
+            <div class="row-actions" style="margin-top:14px">
+              <label class="btn btn-primary btn-sm" style="cursor:pointer">
+                <span data-a="upload">QR अपलोड</span>
+                <input type="file" id="set-qr-file" accept="image/png,image/jpeg,image/webp" style="display:none">
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="set-remove-qr" hidden data-a="removeQr">QR हटाउनुहोस्</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3 data-a="setPay">भुक्तानी विवरण</h3></div>
+          <div class="panel-body">
+            <form id="set-pay-form" class="stack">
+              <div class="grid-2">
+                <div class="field"><label for="set-esewa" data-a="setEsewa">eSewa ID</label><input type="text" id="set-esewa"></div>
+                <div class="field"><label for="set-esewa-name" data-a="setEsewaName">eSewa नाम</label><input type="text" id="set-esewa-name"></div>
+              </div>
+              <div class="field"><label for="set-khalti" data-a="setKhalti">Khalti ID</label><input type="text" id="set-khalti"></div>
+              <div class="grid-2">
+                <div class="field"><label for="set-bank" data-a="setBank">बैंक</label><input type="text" id="set-bank"></div>
+                <div class="field"><label for="set-branch" data-a="setBranch">शाखा</label><input type="text" id="set-branch"></div>
+              </div>
+              <div class="field"><label for="set-acct" data-a="setAcct">खाता नम्बर</label><input type="text" id="set-acct"></div>
+              <button type="submit" class="btn btn-primary" data-a="save">सुरक्षित गर्नुहोस्</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3 data-a="setPass">प्रवेश कोड परिवर्तन</h3></div>
+          <div class="panel-body">
+            <form id="set-pass-form">
+              <div class="field">
+                <label for="set-pass" data-a="newPass">नयाँ कोड</label>
+                <input type="password" id="set-pass" autocomplete="new-password" minlength="4">
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top:14px" data-a="save">सुरक्षित गर्नुहोस्</button>
+            </form>
+            <p class="notice" style="margin-top:16px" data-a="loginNote"></p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3 data-a="tVisits">पृष्ठ भ्रमण</h3></div>
+          <div class="panel-body">
+            <p id="set-visits" style="font-weight:600"></p>
+            <p class="hint" style="margin-top:10px" data-a="visitsNote"></p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-bg"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modal-title">—</h3>
+      <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/nepali.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/store.js"></script>
+<script src="js/main.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

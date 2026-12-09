@@ -89,6 +89,16 @@
   </div>
 </section>
 
+<!-- ================= photo band ================= -->
+<section class="showband">
+  <img src="assets/consultation.jpg" alt="आचार्य परामर्श कक्षमा कुण्डली अध्ययन गर्दै"
+       data-i18n-attr="alt:band.alt" loading="lazy" width="1800" height="1012">
+  <div class="wrap showband-in">
+    <p class="showband-line" data-i18n="band.line"></p>
+    <p class="showband-sub"><span data-i18n="band.sub">परामर्श कक्ष</span> · <span data-addr></span></p>
+  </div>
+</section>
+
 <!-- ================= about ================= -->
 <section class="section" id="about">
   <div class="wrap">
@@ -99,10 +109,14 @@
 
     <div class="profile-grid">
       <div>
-        <div class="portrait">
-          <span class="portrait-mark" data-sigil aria-hidden="true">दे</span>
-          <span class="portrait-cap" data-i18n="about.portraitCap">तस्बिर यहाँ राख्नुहोस्</span>
-        </div>
+        <figure class="portrait">
+          <img src="assets/astrologer.jpg" alt="ज्योतिष देव प्रसाद घिमिरे"
+               data-i18n-attr="alt:about.photoAlt" width="900" height="1200">
+          <figcaption class="portrait-cap">
+            <strong data-name>ज्योतिष देव प्रसाद घिमिरे</strong>
+            <span data-role>वैदिक ज्योतिषाचार्य</span>
+          </figcaption>
+        </figure>
       </div>
       <div class="bio">
         <p data-i18n="about.p1"></p>
@@ -166,7 +180,7 @@
 
           <div class="grid-3" style="margin-top:15px">
             <div class="field">
-              <label for="k-cal" data-i18n="k.dob">जन्म मिति</label>
+              <label for="k-cal" data-i18n="k.cal">पात्रो</label>
               <select id="k-cal">
                 <option value="ad">ई.सं. / AD</option>
                 <option value="bs">बि.सं. / BS</option>
@@ -174,7 +188,7 @@
             </div>
             <div class="field" id="k-ad-wrap">
               <label for="k-dob" data-i18n="k.dob">जन्म मिति (ई.सं.)</label>
-              <input type="date" id="k-dob" min="1943-04-14" max="2034-04-13" required>
+              <input type="date" id="k-dob" min="1900-01-01" max="2034-04-13" required>
             </div>
             <div class="field" id="k-bs-wrap" hidden>
               <span class="lbl" data-i18n="k.bs">बि.सं.</span>
