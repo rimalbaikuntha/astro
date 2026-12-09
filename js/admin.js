@@ -17,11 +17,11 @@
       loginNote:'यो सुरक्षा होइन — विवरण यही ब्राउजरमा राखिएको हुन्छ।',
       tabBookings:'बुकिङ', tabCustomers:'ग्राहक', tabSettings:'सेटिङ',
       tTotal:'कुल बुकिङ', tPending:'पर्खाइमा', tConfirmed:'पक्का', tDone:'सम्पन्न',
-      tRevenue:'प्राप्त रकम', tToday:'आजका बुकिङ', tVisits:'पृष्ठ भ्रमण', tCustomers:'ग्राहक',
+      tToday:'आजका बुकिङ', tVisits:'पृष्ठ भ्रमण', tCustomers:'ग्राहक',
       search:'नाम, फोन वा नम्बरले खोज्नुहोस्', allStatus:'सबै अवस्था', allSvc:'सबै सेवा',
       thId:'नम्बर', thDate:'मिति', thName:'नाम', thPhone:'फोन', thSvc:'सेवा',
-      thAmt:'रकम', thPay:'भुक्तानी', thStatus:'अवस्था', thAct:'कार्य',
-      thBookings:'बुकिङ', thSpent:'तिरेको', thLast:'पछिल्लो', thFirst:'पहिलो',
+      thPay:'भुक्तानी', thStatus:'अवस्था', thAct:'कार्य',
+      thBookings:'बुकिङ', thLast:'पछिल्लो', thFirst:'पहिलो',
       pending:'पर्खाइमा', confirmed:'पक्का', done:'सम्पन्न', cancelled:'रद्द',
       paid:'तिरिएको', unpaid:'बाँकी',
       view:'हेर्नुहोस्', del:'मेट्नुहोस्', wa:'ह्वाट्सएप', call:'फोन',
@@ -48,11 +48,11 @@
       loginNote:'This is a gate, not security — the data sits in this browser.',
       tabBookings:'Bookings', tabCustomers:'Customers', tabSettings:'Settings',
       tTotal:'Total bookings', tPending:'Pending', tConfirmed:'Confirmed', tDone:'Completed',
-      tRevenue:'Received', tToday:'Booked today', tVisits:'Page visits', tCustomers:'Customers',
+      tToday:'Booked today', tVisits:'Page visits', tCustomers:'Customers',
       search:'Search name, phone or booking no.', allStatus:'All statuses', allSvc:'All services',
       thId:'No.', thDate:'Date', thName:'Name', thPhone:'Phone', thSvc:'Service',
-      thAmt:'Amount', thPay:'Payment', thStatus:'Status', thAct:'Actions',
-      thBookings:'Bookings', thSpent:'Paid', thLast:'Last', thFirst:'First',
+      thPay:'Payment', thStatus:'Status', thAct:'Actions',
+      thBookings:'Bookings', thLast:'Last', thFirst:'First',
       pending:'Pending', confirmed:'Confirmed', done:'Completed', cancelled:'Cancelled',
       paid:'Paid', unpaid:'Due',
       view:'View', del:'Delete', wa:'WhatsApp', call:'Call',
@@ -118,8 +118,6 @@
     var list = global.Store.getBookings();
     var today = global.Util.isoDate(new Date());
     var count = function (f) { return list.filter(f).length; };
-    var revenue = list.filter(function (b) { return b.payStatus === 'paid'; })
-                      .reduce(function (s, b) { return s + (+b.amount || 0); }, 0);
     var v = global.Store.getVisits();
 
     var tiles = [
@@ -127,7 +125,6 @@
       { k:'tPending',  v: count(function (b) { return b.status === 'pending'; }), cls:'accent' },
       { k:'tConfirmed',v: count(function (b) { return b.status === 'confirmed'; }), cls:'' },
       { k:'tDone',     v: count(function (b) { return b.status === 'done'; }), cls:'good' },
-      { k:'tRevenue',  v: global.Nep.money(revenue, L()), cls:'good', raw:true },
       { k:'tToday',    v: count(function (b) { return (b.createdAt || '').slice(0,10) === today; }), cls:'' },
       { k:'tCustomers',v: global.Store.customers().length, cls:'' },
       { k:'tVisits',   v: v.total || 0, cls:'', sub: t('activeDays') + ': ' + global.Nep.num((v.days || []).length, L()) }
@@ -171,7 +168,6 @@
         '<td>' + E(b.name) + '</td>' +
         '<td>' + E(b.phone) + '</td>' +
         '<td>' + E(svcLabel(b.serviceName)) + '</td>' +
-        '<td class="num">' + E(global.Nep.money(b.amount, L())) + '</td>' +
         '<td>' + payBadge(b.payStatus) + '</td>' +
         '<td>' + statusBadge(b.status) + '</td>' +
         '<td><div class="row-actions">' +
@@ -227,7 +223,6 @@
         '<td><strong>' + E(c.name) + '</strong>' + (c.email ? '<br><span class="hint">' + E(c.email) + '</span>' : '') + '</td>' +
         '<td>' + E(c.phone) + '</td>' +
         '<td class="num">' + E(global.Nep.num(c.bookings, L())) + '</td>' +
-        '<td class="num">' + E(global.Nep.money(c.spent, L())) + '</td>' +
         '<td>' + E(svcLabel(top)) + '</td>' +
         '<td>' + E(global.Util.shortDate(new Date(c.last), L())) + '</td>' +
         '<td><div class="row-actions">' +
@@ -246,7 +241,6 @@
       [t('thName'), b.name], [t('thPhone'), b.phone],
       ['Email', b.email || '—'],
       [t('thSvc'), svcLabel(b.serviceName)],
-      [t('thAmt'), global.Nep.money(b.amount, L())],
       [t('when'), global.Util.shortDate(d, L()) + (b.time ? ' · ' + b.time : '')],
       [t('mode'), b.mode],
       [t('txn'), b.txn || '—'],

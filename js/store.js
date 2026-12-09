@@ -173,7 +173,6 @@
       createdAt: new Date().toISOString(),
       serviceId: data.serviceId,
       serviceName: data.serviceName,
-      amount: data.amount,
       name: data.name,
       phone: data.phone,
       email: data.email || '',
@@ -221,11 +220,10 @@
       var key = Util.digits(b.phone) || b.name || b.id;
       if (!map[key]) {
         map[key] = { key: key, name: b.name, phone: b.phone, email: b.email,
-                     bookings: 0, spent: 0, first: b.createdAt, last: b.createdAt, services: {} };
+                     bookings: 0, first: b.createdAt, last: b.createdAt, services: {} };
       }
       var c = map[key];
       c.bookings++;
-      if (b.payStatus === 'paid') c.spent += (+b.amount || 0);
       if (b.createdAt < c.first) c.first = b.createdAt;
       if (b.createdAt > c.last) { c.last = b.createdAt; c.name = b.name; }
       if (b.email && !c.email) c.email = b.email;
@@ -276,7 +274,7 @@
 
   /* ---------- export ---------- */
   function toCsv(rows) {
-    var cols = ['id','createdAt','name','phone','email','serviceName','amount','date','time','mode','status','payStatus','txn','birth','message'];
+    var cols = ['id','createdAt','name','phone','email','serviceName','date','time','mode','status','payStatus','txn','birth','message'];
     var cell = function (v) {
       var s = String(v === null || v === undefined ? '' : v);
       return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;

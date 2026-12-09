@@ -1,7 +1,7 @@
 # ज्योतिष देव प्रसाद घिमिरे — वेबसाइट
 
 A bilingual (नेपाली / English) website for a Vedic astrology practice: profile, services
-and pricing, online booking with QR payment, a free birth-chart generator with PDF export,
+online booking with QR payment, a free birth-chart generator with PDF export,
 a customer-management page, and a visit counter.
 
 Static files only — no build step, no framework, no server required. Open `index.html`
@@ -15,7 +15,7 @@ in a browser, or drop the folder on any host.
 index.html        Public site: home, profile, services, kundali tool, booking, FAQ, contact
 admin.html        Customer management (passcode gate)
 css/style.css     All styling, light + dark themes, print styles
-js/config.js      >>> EDIT THIS FIRST <<< name, contact, payment IDs, services and prices
+js/config.js      >>> EDIT THIS FIRST <<< name, contact, payment IDs, services
 js/i18n.js        Every visible string, in Nepali and English
 js/nepali.js      Bikram Sambat <-> AD conversion, Devanagari numerals, birth-place list
 js/surya.js       Surya Siddhanta planetary mathematics (traditional, निरयन)
@@ -47,7 +47,7 @@ Everything personal lives in **`js/config.js`**. Nothing else needs editing to g
 | Bank details | `payment.bankName/Account/Branch` | empty; row hides until filled |
 | Years of practice, consultations | `astrologer.experienceYears`, `astrologer.consultations` | 25, 12000 |
 | Training and credentials | `astrologer.creditsNe`, `astrologer.creditsEn` | generic lines |
-| Services and prices | `services[]` | 8 services, NPR 1,000–5,100 |
+| Services | `services[]` | 8 services, with durations. **No fee is published anywhere on the site** — दक्षिणा is settled with the ज्योतिषी directly, so the service cards, the booking steps, the receipt and the admin tables all carry no amount. To publish prices again you would add a `price` back to each service and restore the four places that displayed it. |
 | Admin passcode | `adminPasscode` | `jyotish2026` |
 
 `whatsapp` must be country code + number with no `+` and no spaces, e.g. `9779812345678`.

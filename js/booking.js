@@ -9,7 +9,6 @@
   var T = function (k) { return global.I18N.t(k); };
   var L = function () { return global.I18N.lang(); };
   var E = function (s) { return global.Util.esc(s); };
-  var money = function (n) { return global.Nep.money(n, L()); };
 
   var step = 1, chosen = null, lastRec = null;
 
@@ -28,7 +27,6 @@
       return '<label class="pick"><input type="radio" name="bk-service" value="' + E(s.id) + '"' +
         (chosen === s.id ? ' checked' : '') + '>' +
         '<span><strong>' + E(svcName(s)) + '</strong>' +
-        '<em>' + E(money(s.price)) + '</em>' +
         '<small>' + E(global.Nep.num(s.mins, L()) + ' ' + T('svc.mins')) + '</small></span></label>';
     }).join('');
     wrap.querySelectorAll('input[name="bk-service"]').forEach(function (r) {
@@ -41,9 +39,6 @@
     var s = svcById(chosen);
     if (!s) return;
     var st = global.Store.getSettings();
-
-    document.getElementById('bk-amount').textContent = money(s.price);
-    document.getElementById('bk-amount-2').textContent = money(s.price);
 
     var box = document.getElementById('bk-qr');
     if (st.qrDataUrl) {
@@ -144,7 +139,6 @@
     var rec = global.Store.addBooking({
       serviceId: s.id,
       serviceName: s.ne.name + ' / ' + s.en.name,
-      amount: s.price,
       name: document.getElementById('bk-name').value.trim(),
       phone: document.getElementById('bk-phone').value.trim(),
       email: document.getElementById('bk-email').value.trim(),
@@ -177,7 +171,6 @@
       [T('bk.rPhone'), rec.phone],
       [T('bk.rWhen'), when],
       [T('bk.rMode'), modeLabel(rec.mode)],
-      [T('bk.rAmount'), money(rec.amount)],
       [T('bk.rPay'), rec.payStatus === 'paid' ? T('bk.paid') : T('bk.unpaid')]
     ].concat(rec.txn ? [[T('bk.rTxn'), rec.txn]] : []);
   }

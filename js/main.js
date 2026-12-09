@@ -124,8 +124,7 @@
       var t = lang === 'ne' ? s.ne : s.en;
       return '<article class="svc">' +
         '<div class="svc-head"><div><h3>' + E(t.name) + '</h3>' +
-        '<div class="svc-meta">' + E(global.Nep.num(s.mins, lang) + ' ' + T('svc.mins')) + '</div></div>' +
-        '<div class="svc-price">' + E(global.Nep.money(s.price, lang)) + '</div></div>' +
+        '<div class="svc-meta">' + E(global.Nep.num(s.mins, lang) + ' ' + T('svc.mins')) + '</div></div></div>' +
         '<p>' + E(t.desc) + '</p>' +
         '<ul class="svc-incl">' + t.incl.map(function (i) { return '<li>' + E(i) + '</li>'; }).join('') + '</ul>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-book="' + E(s.id) + '">' + E(T('svc.book')) + '</button>' +
