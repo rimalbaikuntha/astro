@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ne" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ज्योतिष देव प्रसाद घिमिरे — वैदिक ज्योतिष सेवा</title>
+<meta name="claude:search" content="A bilingual Nepali and English website for a Kathmandu Vedic astrologer: profile, eight services with rupee pricing, a four-step booking form with QR payment, and a free birth-chart tool that computes lagna, navamsa, planetary positions and Vimshottari dasha and saves them as a PDF. Today's panchanga is calculated live. Looks like a clean professional practice site with an almanac feel. Also called a jyotish, kundali or astrology site.">
+<meta name="description" content="वैदिक ज्योतिष परामर्श — जन्मकुण्डली, विवाह मिलान, साइत, ग्रहशान्ति र वास्तु। काठमाडौं, नेपाल। अनलाइन बुकिङ र निःशुल्क कुण्डली।">
+<meta name="theme-color" content="#22265c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martel:wght@400;700;800&family=Mukta:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+
+<a class="skip" href="#main" data-i18n="skip">मुख्य सामग्रीमा जानुहोस्</a>
+
+<!-- ================= top bar ================= -->
+<header class="topbar" id="top">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top">
+      <span class="sigil" data-sigil aria-hidden="true">दे</span>
+      <span class="brand-text">
+        <span class="brand-name" data-name>ज्योतिष देव प्रसाद घिमिरे</span>
+        <span class="brand-role" data-role>वैदिक ज्योतिषाचार्य</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <a href="#about"    data-i18n="nav.about">परिचय</a>
+      <a href="#services" data-i18n="nav.services">सेवा र शुल्क</a>
+      <a href="#kundali"  data-i18n="nav.kundali">कुण्डली</a>
+      <a href="#booking"  data-i18n="nav.booking">बुकिङ</a>
+      <a href="#faq"      data-i18n="nav.faq">जिज्ञासा</a>
+      <a href="#contact"  data-i18n="nav.contact">सम्पर्क</a>
+    </nav>
+
+    <div class="bar-tools">
+      <button type="button" class="icon-btn lang-btn" id="lang-btn" aria-label="Switch language">EN</button>
+      <button type="button" class="icon-btn" id="theme-btn" aria-label="Switch theme">☾</button>
+      <a class="btn btn-primary btn-sm bar-cta" href="#booking" data-i18n="nav.book">समय बुक गर्नुहोस्</a>
+      <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="drawer" aria-label="Menu">☰</button>
+    </div>
+  </div>
+  <div class="drawer" id="drawer">
+    <div class="wrap drawer-in">
+      <a href="#about"    data-i18n="nav.about">परिचय</a>
+      <a href="#services" data-i18n="nav.services">सेवा र शुल्क</a>
+      <a href="#kundali"  data-i18n="nav.kundali">कुण्डली</a>
+      <a href="#booking"  data-i18n="nav.booking">बुकिङ</a>
+      <a href="#faq"      data-i18n="nav.faq">जिज्ञासा</a>
+      <a href="#contact"  data-i18n="nav.contact">सम्पर्क</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= hero ================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="hero-kicker"><span class="dot-live" aria-hidden="true"></span><span data-i18n="hero.kicker">आजको पञ्चाङ्ग तल हेर्नुहोस्</span></span>
+      <h1 data-name>ज्योतिष देव प्रसाद घिमिरे</h1>
+      <p class="hero-role" data-i18n="hero.role">वैदिक ज्योतिषाचार्य · काठमाडौं</p>
+      <p class="hero-lede" data-i18n="hero.lede">जन्मकुण्डली, विवाह मिलान, साइत र ग्रहशान्ति — पारम्परिक पाराशरी पद्धतिमा आधारित, स्पष्ट र व्यवहारिक परामर्श।</p>
+
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="#booking" data-i18n="hero.cta1">समय बुक गर्नुहोस्</a>
+        <a class="btn btn-ghost btn-lg" href="#kundali" data-i18n="hero.cta2">निःशुल्क कुण्डली बनाउनुहोस्</a>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><div class="fact-n" id="fact-1">२५+</div><div class="fact-l" data-i18n="hero.f1">वर्षको अनुभव</div></div>
+        <div class="fact"><div class="fact-n" id="fact-2">१२,०००+</div><div class="fact-l" data-i18n="hero.f2">भन्दा बढी परामर्श</div></div>
+        <div class="fact"><div class="fact-n" id="fact-3">८</div><div class="fact-l" data-i18n="hero.f3">ज्योतिष सेवा</div></div>
+      </div>
+    </div>
+
+    <div class="panchang">
+      <div class="panchang-top">
+        <h3 data-i18n="pan.title">आजको पञ्चाङ्ग</h3>
+        <span class="panchang-date" id="pan-date">—</span>
+      </div>
+      <dl class="panchang-body" id="pan-body"></dl>
+      <div class="panchang-foot" data-i18n="pan.foot">काठमाडौं, मध्याह्न · निरयन, लाहिरी अयनांश</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= about ================= -->
+<section class="section" id="about">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" data-i18n="about.eyebrow">परिचय</div>
+      <h2 class="section-title" data-i18n="about.title">ज्योतिषीको परिचय</h2>
+    </div>
+
+    <div class="profile-grid">
+      <div>
+        <div class="portrait">
+          <span class="portrait-mark" data-sigil aria-hidden="true">दे</span>
+          <span class="portrait-cap" data-i18n="about.portraitCap">तस्बिर यहाँ राख्नुहोस्</span>
+        </div>
+      </div>
+      <div class="bio">
+        <p data-i18n="about.p1"></p>
+        <p data-i18n="about.p2"></p>
+        <p data-i18n="about.p3"></p>
+
+        <h3 class="sub-head" data-i18n="about.cred">शिक्षा र दक्षता</h3>
+        <ul class="cred-list" id="cred-list"></ul>
+
+        <h3 class="sub-head" data-i18n="about.spec">विशेषज्ञता</h3>
+        <div class="spec-tags" id="spec-tags"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= services ================= -->
+<section class="section" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" data-i18n="svc.eyebrow">सेवा</div>
+      <h2 class="section-title" data-i18n="svc.title">सेवा र शुल्क</h2>
+      <p class="section-sub" data-i18n="svc.sub">सबै शुल्क नेपाली रुपैयाँमा।</p>
+    </div>
+    <div class="svc-grid" id="svc-grid"></div>
+    <p class="price-note" data-i18n="svc.note"></p>
+  </div>
+</section>
+
+<!-- ================= kundali tool ================= -->
+<section class="section" id="kundali">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" data-i18n="k.eyebrow">निःशुल्क उपकरण</div>
+      <h2 class="section-title" data-i18n="k.title">जन्मकुण्डली बनाउनुहोस्</h2>
+      <p class="section-sub" data-i18n="k.sub"></p>
+    </div>
+
+    <div class="panel no-print">
+      <div class="panel-body">
+        <form id="k-form" novalidate>
+          <div class="grid-3">
+            <div class="field">
+              <label for="k-name" data-i18n="k.name">नाम</label>
+              <input type="text" id="k-name" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="k-gender" data-i18n="k.gender">लिङ्ग</label>
+              <select id="k-gender">
+                <option value="m" data-i18n="k.male">पुरुष</option>
+                <option value="f" data-i18n="k.female">महिला</option>
+                <option value="o" data-i18n="k.other">अन्य</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="k-tob" data-i18n="k.tob">जन्म समय</label>
+              <input type="time" id="k-tob" value="12:00" required>
+              <span class="hint" data-i18n="k.tobHint"></span>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:15px">
+            <div class="field">
+              <label for="k-cal" data-i18n="k.dob">जन्म मिति</label>
+              <select id="k-cal">
+                <option value="ad">ई.सं. / AD</option>
+                <option value="bs">बि.सं. / BS</option>
+              </select>
+            </div>
+            <div class="field" id="k-ad-wrap">
+              <label for="k-dob" data-i18n="k.dob">जन्म मिति (ई.सं.)</label>
+              <input type="date" id="k-dob" min="1943-04-14" max="2034-04-13" required>
+            </div>
+            <div class="field" id="k-bs-wrap" hidden>
+              <span class="lbl" data-i18n="k.bs">बि.सं.</span>
+              <div style="display:flex; gap:6px">
+                <select id="k-bs-y" aria-label="BS year"></select>
+                <select id="k-bs-m" aria-label="BS month"></select>
+                <select id="k-bs-d" aria-label="BS day"></select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="k-place" data-i18n="k.place">जन्म स्थान</label>
+              <select id="k-place"></select>
+              <span class="hint" id="k-date-echo"></span>
+            </div>
+          </div>
+
+          <div class="grid-3" id="k-coords" hidden style="margin-top:15px">
+            <div class="field">
+              <label for="k-lat" data-i18n="k.lat">अक्षांश</label>
+              <input type="number" id="k-lat" step="0.0001" min="-90" max="90" placeholder="27.7172">
+            </div>
+            <div class="field">
+              <label for="k-lon" data-i18n="k.lon">देशान्तर</label>
+              <input type="number" id="k-lon" step="0.0001" min="-180" max="180" placeholder="85.3240">
+            </div>
+            <div class="field">
+              <label for="k-tz" data-i18n="k.tz">समय क्षेत्र</label>
+              <input type="number" id="k-tz" step="0.25" min="-14" max="14" placeholder="5.75">
+            </div>
+          </div>
+
+          <div class="pane-actions">
+            <button type="button" class="btn btn-ghost" id="k-clear" data-i18n="k.clear">खाली गर्नुहोस्</button>
+            <button type="submit" class="btn btn-primary" data-i18n="k.go">कुण्डली हेर्नुहोस्</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="k-result" hidden style="margin-top:22px">
+      <div class="panel">
+        <div class="panel-body" id="k-report">
+          <div id="k-head"></div>
+          <div class="k-summary" id="k-sum" style="margin-top:18px"></div>
+
+          <div class="chart-pair">
+            <div class="chart-card"><h4 data-i18n="k.d1">लग्न चक्र (D-१)</h4><div id="k-d1"></div></div>
+            <div class="chart-card"><h4 data-i18n="k.d9">नवांश चक्र (D-९)</h4><div id="k-d9"></div></div>
+          </div>
+
+          <h4 class="sub-head" data-i18n="k.planets">ग्रह स्पष्ट</h4>
+          <div class="table-scroll">
+            <table class="data">
+              <thead><tr>
+                <th data-i18n="k.thPlanet">ग्रह</th><th data-i18n="k.thSign">राशि</th>
+                <th data-i18n="k.thDeg">अंश</th><th data-i18n="k.thNak">नक्षत्र</th>
+                <th data-i18n="k.thPada">चरण</th><th data-i18n="k.thHouse">भाव</th>
+              </tr></thead>
+              <tbody id="k-planets"></tbody>
+            </table>
+          </div>
+
+          <h4 class="sub-head" data-i18n="k.dasha">विंशोत्तरी महादशा</h4>
+          <p class="hint" id="k-balance"></p>
+          <div class="table-scroll" style="margin-top:8px">
+            <table class="data">
+              <thead><tr>
+                <th data-i18n="k.thLord">दशानाथ</th><th data-i18n="k.thFrom">देखि</th>
+                <th data-i18n="k.thTo">सम्म</th><th data-i18n="k.thYears">वर्ष</th>
+              </tr></thead>
+              <tbody id="k-dasha"></tbody>
+            </table>
+          </div>
+
+          <div id="k-antar-wrap" hidden>
+            <h4 class="sub-head" id="k-antar-title">अन्तर्दशा</h4>
+            <div class="table-scroll">
+              <table class="data">
+                <thead><tr>
+                  <th data-i18n="k.thLord">दशानाथ</th><th data-i18n="k.thFrom">देखि</th><th data-i18n="k.thTo">सम्म</th>
+                </tr></thead>
+                <tbody id="k-antar"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="hint" style="margin-top:18px" id="k-gen"></p>
+          <p class="notice" style="margin-top:10px" data-i18n="k.disclaimer"></p>
+        </div>
+
+        <div class="panel-head no-print" style="border-top:1px solid var(--line); border-bottom:0">
+          <div class="row-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="k-pdf" data-i18n="k.pdf">PDF डाउनलोड</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="k-print" data-i18n="k.print">प्रिन्ट</button>
+            <button type="button" class="btn btn-wa btn-sm" id="k-wa" data-i18n="k.wa">ह्वाट्सएपमा पठाउनुहोस्</button>
+          </div>
+          <a class="btn btn-deep btn-sm" href="#booking" data-i18n="k.full">विस्तृत फलादेश बुक गर्नुहोस्</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= booking ================= -->
+<section class="section" id="booking">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" data-i18n="bk.eyebrow">बुकिङ</div>
+      <h2 class="section-title" data-i18n="bk.title">अनलाइन समय बुक गर्नुहोस्</h2>
+      <p class="section-sub" data-i18n="bk.sub"></p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-body">
+        <ol class="steps" aria-label="Booking steps" style="list-style:none; padding:0; margin:0 0 26px">
+          <li class="step on" id="bk-step-1"><span class="step-n">१</span><span class="step-label" data-i18n="bk.s1">सेवा</span></li>
+          <li class="step" id="bk-step-2"><span class="step-n">२</span><span class="step-label" data-i18n="bk.s2">विवरण</span></li>
+          <li class="step" id="bk-step-3"><span class="step-n">३</span><span class="step-label" data-i18n="bk.s3">भुक्तानी</span></li>
+          <li class="step" id="bk-step-4"><span class="step-n">४</span><span class="step-label" data-i18n="bk.s4">पुष्टि</span></li>
+        </ol>
+
+        <form id="bk-form" novalidate onsubmit="return false">
+
+          <!-- step 1 -->
+          <div class="pane on" id="bk-pane-1">
+            <h3 class="sub-head" style="margin-top:0" data-i18n="bk.pickService">कुन सेवा चाहिन्छ?</h3>
+            <div class="pick-grid" id="bk-pick"></div>
+            <div class="pane-actions">
+              <span></span>
+              <button type="button" class="btn btn-primary" data-bk-next data-i18n="bk.next">अर्को</button>
+            </div>
+          </div>
+
+          <!-- step 2 -->
+          <div class="pane" id="bk-pane-2">
+            <div class="grid-2">
+              <div class="field">
+                <label for="bk-name"><span data-i18n="bk.yourName">पूरा नाम</span> <span class="req">*</span></label>
+                <input type="text" id="bk-name" autocomplete="name" required>
+                <span class="err" data-i18n="msg.required">यो विवरण आवश्यक छ</span>
+              </div>
+              <div class="field">
+                <label for="bk-phone"><span data-i18n="bk.phone">मोबाइल नम्बर</span> <span class="req">*</span></label>
+                <input type="tel" id="bk-phone" autocomplete="tel" inputmode="tel" required>
+                <span class="hint" data-i18n="bk.phoneHint"></span>
+                <span class="err" data-i18n="msg.phoneBad"></span>
+              </div>
+            </div>
+
+            <div class="grid-3" style="margin-top:15px">
+              <div class="field">
+                <label for="bk-date"><span data-i18n="bk.date">रोजेको मिति</span> <span class="req">*</span></label>
+                <input type="date" id="bk-date" required>
+                <span class="err" data-i18n="msg.dateBad"></span>
+              </div>
+              <div class="field">
+                <label for="bk-time" data-i18n="bk.time">रोजेको समय</label>
+                <input type="time" id="bk-time" value="10:00">
+              </div>
+              <div class="field">
+                <label for="bk-mode" data-i18n="bk.mode">परामर्शको तरिका</label>
+                <select id="bk-mode">
+                  <option value="phone" data-i18n="bk.modePhone">फोन</option>
+                  <option value="wa" data-i18n="bk.modeWa">ह्वाट्सएप भिडियो</option>
+                  <option value="visit" data-i18n="bk.modeVisit">प्रत्यक्ष भेटघाट</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top:15px">
+              <div class="field">
+                <label for="bk-email" data-i18n="bk.email">इमेल (वैकल्पिक)</label>
+                <input type="email" id="bk-email" autocomplete="email">
+              </div>
+              <div class="field">
+                <label for="bk-birth" data-i18n="bk.birthOpt">जन्म विवरण</label>
+                <input type="text" id="bk-birth" placeholder="2040-05-12, 06:45, काठमाडौं">
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:15px">
+              <label for="bk-msg" data-i18n="bk.msg">तपाईंको प्रश्न वा थप कुरा</label>
+              <textarea id="bk-msg"></textarea>
+            </div>
+
+            <div class="pane-actions">
+              <button type="button" class="btn btn-ghost" data-bk-back data-i18n="bk.back">पछाडि</button>
+              <button type="button" class="btn btn-primary" data-bk-next data-i18n="bk.next">अर्को</button>
+            </div>
+          </div>
+
+          <!-- step 3 -->
+          <div class="pane" id="bk-pane-3">
+            <h3 class="sub-head" style="margin-top:0" data-i18n="bk.payTitle">भुक्तानी</h3>
+            <p class="hint" style="margin-bottom:18px" data-i18n="bk.payHow"></p>
+
+            <div class="pay-grid">
+              <div class="qr-frame">
+                <div class="qr-box" id="bk-qr"></div>
+                <div class="qr-cap" data-i18n="bk.qrCap">स्क्यान गरी भुक्तानी गर्नुहोस्</div>
+                <div class="qr-amt" id="bk-amount">—</div>
+              </div>
+
+              <div>
+                <div class="pay-row" style="border:1px solid var(--line); border-radius:var(--radius); margin-bottom:12px">
+                  <span data-i18n="bk.amount">तिर्नुपर्ने रकम</span>
+                  <span class="val" id="bk-amount-2">—</span>
+                </div>
+                <div class="pay-rows" id="bk-pay-rows"></div>
+
+                <div class="field" style="margin-top:16px">
+                  <label for="bk-txn" data-i18n="bk.txn">ट्रान्स्याक्सन कोड</label>
+                  <input type="text" id="bk-txn">
+                  <span class="hint" data-i18n="bk.txnHint"></span>
+                </div>
+
+                <label style="display:flex; gap:9px; align-items:center; margin-top:13px; font-size:14.5px; cursor:pointer">
+                  <input type="checkbox" id="bk-later" style="width:auto">
+                  <span data-i18n="bk.payLater">पछि तिर्छु — अहिले बुक मात्र गर्नुहोस्</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="pane-actions">
+              <button type="button" class="btn btn-ghost" data-bk-back data-i18n="bk.back">पछाडि</button>
+              <button type="button" class="btn btn-primary btn-lg" id="bk-confirm" data-i18n="bk.confirm">बुकिङ पक्का गर्नुहोस्</button>
+            </div>
+          </div>
+
+          <!-- step 4 -->
+          <div class="pane" id="bk-pane-4">
+            <div class="receipt">
+              <div class="receipt-top">
+                <div class="tick" aria-hidden="true">✓</div>
+                <h3 data-i18n="bk.doneTitle">बुकिङ प्राप्त भयो</h3>
+                <div class="receipt-id" id="bk-id">—</div>
+                <p class="hint" style="margin-top:6px" data-i18n="bk.doneSub"></p>
+              </div>
+              <div class="receipt-body" id="bk-receipt-rows"></div>
+            </div>
+
+            <p class="notice" style="margin-top:16px" data-i18n="bk.savedNote"></p>
+
+            <div class="pane-actions">
+              <button type="button" class="btn btn-ghost" id="bk-again" data-i18n="bk.newBooking">अर्को बुकिङ</button>
+              <span style="display:flex; gap:10px; flex-wrap:wrap">
+                <button type="button" class="btn btn-ghost" id="bk-copy" data-i18n="bk.copyAll">विवरण कपी गर्नुहोस्</button>
+                <a class="btn btn-wa" id="bk-wa" href="#" target="_blank" rel="noopener" data-i18n="bk.sendWa">ह्वाट्सएपमा पठाउनुहोस्</a>
+              </span>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= testimonials ================= -->
+<section class="section" id="testimonials">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" data-i18n="tst.eyebrow">सेवाग्राहीका अनुभव</div>
+      <h2 class="section-title" data-i18n="tst.title">सेवाग्राहीले भनेको</h2>
+    </div>
+    <div class="quote-grid">
+      <blockquote class="quote">
+        <div class="stars" aria-hidden="true">★★★★★</div>
+        <p data-i18n="tst.q1"></p>
+        <footer><span data-i18n="tst.a1"></span><span data-i18n="tst.r1"></span></footer>
+      </blockquote>
+      <blockquote class="quote">
+        <div class="stars" aria-hidden="true">★★★★★</div>
+        <p data-i18n="tst.q2"></p>
+        <footer><span data-i18n="tst.a2"></span><span data-i18n="tst.r2"></span></footer>
+      </blockquote>
+      <blockquote class="quote">
+        <div class="stars" aria-hidden="true">★★★★★</div>
+        <p data-i18n="tst.q3"></p>
+        <footer><span data-i18n="tst.a3"></span><span data-i18n="tst.r3"></span></footer>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ================= faq ================= -->
+<section class="section" id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" data-i18n="faq.eyebrow">जिज्ञासा</div>
+      <h2 class="section-title" data-i18n="faq.title">बारम्बार सोधिने प्रश्न</h2>
+    </div>
+    <div class="faq">
+      <details open><summary data-i18n="faq.q1"></summary><div class="answer" data-i18n="faq.a1"></div></details>
+      <details><summary data-i18n="faq.q2"></summary><div class="answer" data-i18n="faq.a2"></div></details>
+      <details><summary data-i18n="faq.q3"></summary><div class="answer" data-i18n="faq.a3"></div></details>
+      <details><summary data-i18n="faq.q4"></summary><div class="answer" data-i18n="faq.a4"></div></details>
+      <details><summary data-i18n="faq.q5"></summary><div class="answer" data-i18n="faq.a5"></div></details>
+      <details><summary data-i18n="faq.q6"></summary><div class="answer" data-i18n="faq.a6"></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= contact ================= -->
+<section class="section" id="contact">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" data-i18n="ct.eyebrow">सम्पर्क</div>
+      <h2 class="section-title" data-i18n="ct.title">सम्पर्क गर्नुहोस्</h2>
+      <p class="section-sub" data-i18n="ct.sub"></p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="c-list">
+        <div class="c-item">
+          <span class="c-ico" aria-hidden="true">✆</span>
+          <div><div class="l" data-i18n="ct.phone">फोन</div>
+          <div class="v"><a data-tel href="tel:"><span data-telnum></span></a></div></div>
+        </div>
+        <div class="c-item">
+          <span class="c-ico" aria-hidden="true">✦</span>
+          <div><div class="l" data-i18n="ct.wa">ह्वाट्सएप</div>
+          <div class="v"><a data-wa href="#" target="_blank" rel="noopener"><span data-wanum></span></a></div></div>
+        </div>
+        <div class="c-item">
+          <span class="c-ico" aria-hidden="true">✉</span>
+          <div><div class="l" data-i18n="ct.email">इमेल</div>
+          <div class="v"><a data-mail href="mailto:"><span data-mailtxt></span></a></div></div>
+        </div>
+        <div class="c-item">
+          <span class="c-ico" aria-hidden="true">⌂</span>
+          <div><div class="l" data-i18n="ct.addr">ठेगाना</div>
+          <div class="v" data-addr></div></div>
+        </div>
+        <div class="c-item">
+          <span class="c-ico" aria-hidden="true">◷</span>
+          <div><div class="l" data-i18n="ct.hours">परामर्श समय</div>
+          <div class="v" data-hours></div></div>
+        </div>
+      </div>
+
+      <div class="map-card">
+        <h4 data-i18n="ct.visitTitle">प्रत्यक्ष भेटघाट</h4>
+        <p data-i18n="ct.visitText"></p>
+        <p data-addr style="font-weight:600; opacity:1"></p>
+        <a class="btn btn-primary btn-sm" data-maps href="#" target="_blank" rel="noopener" data-i18n="ct.directions">नक्सामा हेर्नुहोस्</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= footer ================= -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h5 data-nameboth>ज्योतिष देव प्रसाद घिमिरे</h5>
+        <p data-i18n="ft.tag"></p>
+        <p style="margin-top:10px"><a data-tel href="tel:"><span data-telnum></span></a></p>
+      </div>
+      <div>
+        <h5 data-i18n="ft.quick">द्रुत लिंक</h5>
+        <ul>
+          <li><a href="#about"    data-i18n="nav.about">परिचय</a></li>
+          <li><a href="#services" data-i18n="nav.services">सेवा र शुल्क</a></li>
+          <li><a href="#kundali"  data-i18n="nav.kundali">कुण्डली</a></li>
+          <li><a href="#booking"  data-i18n="nav.booking">बुकिङ</a></li>
+          <li><a href="admin.html" data-i18n="nav.admin">प्रशासन</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5 data-i18n="ft.svc">सेवा</h5>
+        <ul id="foot-svc"></ul>
+      </div>
+    </div>
+
+    <div class="foot-bar">
+      <span>© <span id="foot-year">२०२६</span> <span data-nameboth></span>. <span data-i18n="ft.rights">सर्वाधिकार सुरक्षित।</span></span>
+      <span class="credit"><span data-i18n="ft.credit">वेबसाइट निर्माण</span>: <strong>Baikuntha Rimal</strong> · 2026</span>
+      <span class="visits" id="visit-note"><span data-i18n="ft.visits">भ्रमण</span> <b id="visit-n">—</b></span>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" data-wa href="#" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.83 2.41a8.19 8.19 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.47-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28z"/></svg>
+  <span class="wa-label" data-i18n="hero.cta3">ह्वाट्सएपमा सोध्नुहोस्</span>
+</a>
+
+<div class="toast-wrap" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/nepali.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/store.js"></script>
+<script src="js/kundali.js"></script>
+<script src="js/booking.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
