@@ -25,7 +25,7 @@ js/kundali.js     Birth-chart form, D1/D9 chart drawing, tables, PDF export
 js/booking.js     Four-step booking flow and QR payment panel
 js/admin.js       Admin dashboard: bookings, customers, settings, backup
 js/main.js        Theme, language, navigation, services, live panchanga, counter
-assets/           Photographs (astrologer.jpg, consultation.jpg)
+assets/           Photographs (astrologer.jpg, consultation.jpg) and the ॐ tab icons
 ```
 
 ---
