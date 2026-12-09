@@ -167,17 +167,32 @@
   /* ---------- Main chart computation ----------
      opts: { year, month, day, hour, minute, tzOffset (hours, e.g. 5.75),
              lat, lon }                                               */
-  function computeChart(o) {
-    var utHours = o.hour + o.minute / 60 - o.tzOffset;
-    var dayAdj = 0, y = o.year, m = o.month, D = o.day;
-    if (utHours < 0) { utHours += 24; dayAdj = -1; }
-    else if (utHours >= 24) { utHours -= 24; dayAdj = 1; }
-    var d = dayNumber(y, m, D, 0) + dayAdj + utHours / 24;
+  /* ---------- which ganita? ----------
+     'surya'  — सूर्यसिद्धान्त, the method Nepali panchangas are cast by.
+                Longitudes come out निरयन already, so nothing is subtracted;
+                the ayanamsa reported is the one the siddhanta itself implies,
+                and is used only to bring the lagna into the same frame.
+     'drik'   — दृक् गणित, the modern computation with the Lahiri ayanamsa,
+                kept for comparison.  Set CONFIG.calc.method to choose. */
+  function sidereal(d) {
+    var method = (global.CONFIG && global.CONFIG.calc && global.CONFIG.calc.method) || 'surya';
+    var sunTrop = sunPos(d).lon;
+    var sid = {}, ay, retro, i;
+    var keys = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
 
-    var ay = ayanamsa(d);
-    var sun = sunPos(d), moon = moonPos(d);
+    if (method !== 'drik' && global.Surya) {
+      var jd = d + 2451543.5;
+      var S = global.Surya.longitudes(jd);
+      for (i = 0; i < keys.length; i++) { sid[keys[i]] = S[keys[i]]; }
+      retro = global.Surya.retrograde(jd);
+      ay = rev(sunTrop - S.Sun);
+      return { sid: sid, ay: ay, retro: retro, method: 'surya' };
+    }
+
+    ay = ayanamsa(d);
+    var moon = moonPos(d);
     var raw = {
-      Sun: sun.lon, Moon: moon.lon,
+      Sun: sunTrop, Moon: moon.lon,
       Mercury: planetPos('Mercury', d).lon,
       Venus:   planetPos('Venus', d).lon,
       Mars:    planetPos('Mars', d).lon,
@@ -186,16 +201,26 @@
       Rahu:    moon.node
     };
     raw.Ketu = rev(raw.Rahu + 180);
-
-    /* retrograde test: longitude two hours later */
-    var d2 = d + 2 / 24, retro = {};
+    retro = {};
+    var d2 = d + 2 / 24;
     ['Mercury','Venus','Mars','Jupiter','Saturn'].forEach(function (p) {
-      var a = raw[p], b = planetPos(p, d2).lon;
-      var diff = ((b - a + 540) % 360) - 180;
+      var diff = ((planetPos(p, d2).lon - raw[p] + 540) % 360) - 180;
       retro[p] = diff < 0;
     });
-    retro.Rahu = true; retro.Ketu = true;
-    retro.Sun = false; retro.Moon = false;
+    retro.Rahu = true; retro.Ketu = true; retro.Sun = false; retro.Moon = false;
+    for (i = 0; i < keys.length; i++) { sid[keys[i]] = rev(raw[keys[i]] - ay); }
+    return { sid: sid, ay: ay, retro: retro, method: 'drik' };
+  }
+
+  function computeChart(o) {
+    var utHours = o.hour + o.minute / 60 - o.tzOffset;
+    var dayAdj = 0, y = o.year, m = o.month, D = o.day;
+    if (utHours < 0) { utHours += 24; dayAdj = -1; }
+    else if (utHours >= 24) { utHours -= 24; dayAdj = 1; }
+    var d = dayNumber(y, m, D, 0) + dayAdj + utHours / 24;
+
+    var frame = sidereal(d);
+    var ay = frame.ay, sid = frame.sid, retro = frame.retro;
 
     var asc = ascendant(d, utHours, o.lat, o.lon);
     var ascSid = rev(asc.tropical - ay);
@@ -203,14 +228,13 @@
 
     var planets = [];
     ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'].forEach(function (key) {
-      var sid = rev(raw[key] - ay);
-      planets.push(makeBody(key, sid, lagnaSign, retro[key]));
+      planets.push(makeBody(key, sid[key], lagnaSign, retro[key]));
     });
     var ascBody = makeBody('Asc', ascSid, lagnaSign, false);
 
     /* Panchanga */
-    var sunSid = rev(sun.lon - ay), moonSid = rev(moon.lon - ay);
-    var elong = rev(moon.lon - sun.lon);
+    var sunSid = sid.Sun, moonSid = sid.Moon;
+    var elong = rev(moonSid - sunSid);
     var tithiNum = Math.floor(elong / 12);                 // 0..29
     var paksha = tithiNum < 15 ? 'shukla' : 'krishna';
     var tithiIdx = tithiNum % 15;
@@ -231,6 +255,7 @@
 
     return {
       julianDay: d + 2451543.5,
+      method: frame.method,
       ayanamsa: ay,
       ascendant: ascBody,
       lagnaSign: lagnaSign,
@@ -273,11 +298,12 @@
     return Math.floor(sid / (30 / 9)) % 12;
   }
 
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function toDMS(x) {
     var d = Math.floor(x), mf = (x - d) * 60, m = Math.floor(mf), s = Math.round((mf - m) * 60);
     if (s === 60) { s = 0; m += 1; }
     if (m === 60) { m = 0; d += 1; }
-    return d + '\u00b0 ' + String(m).padStart(2, '0') + "' " + String(s).padStart(2, '0') + '"';
+    return d + '\u00b0 ' + pad2(m) + "' " + pad2(s) + '"';
   }
 
   /* ---------- Vimshottari mahadasha ---------- */

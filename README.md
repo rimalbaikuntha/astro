@@ -18,7 +18,8 @@ css/style.css     All styling, light + dark themes, print styles
 js/config.js      >>> EDIT THIS FIRST <<< name, contact, payment IDs, services and prices
 js/i18n.js        Every visible string, in Nepali and English
 js/nepali.js      Bikram Sambat <-> AD conversion, Devanagari numerals, birth-place list
-js/astro.js       Sidereal astronomy: planets, ascendant, panchanga, Vimshottari dasha
+js/surya.js       Surya Siddhanta planetary mathematics (traditional, निरयन)
+js/astro.js       Chart assembly: ascendant, houses, navamsa, panchanga, Vimshottari dasha
 js/store.js       localStorage layer (bookings, settings, visits) + shared helpers
 js/kundali.js     Birth-chart form, D1/D9 chart drawing, tables, PDF export
 js/booking.js     Four-step booking flow and QR payment panel
@@ -39,7 +40,8 @@ Everything personal lives in **`js/config.js`**. Nothing else needs editing to g
 |---|---|---|
 | Phone / WhatsApp / Viber | `contact.phone`, `contact.phoneDial`, `contact.whatsapp`, `contact.viber` | set — `+977-9841589009` |
 | Email | `contact.email` | set — `baikunthareemal@gmail.com` |
-| Address and map link | `contact.addressNe/En`, `contact.mapsUrl` | set — Baniyatar, Kathmandu |
+| Address | `contact.addressNe/En` | set — Jalpa Chok, Baniyatar, Kathmandu |
+| Map pin | `contact.lat`, `contact.lng` | set — 27.747577, 85.317618 (Jalpa Chok). Both map buttons are built from these two numbers; no other link to edit. |
 | Consultation hours | `contact.hoursNe`, `contact.hoursEn` | Sun–Fri 7 AM – 7 PM (guess) |
 | eSewa / Khalti ID | `payment.esewaId`, `payment.khaltiId` | `9841589009` — **confirm** |
 | Bank details | `payment.bankName/Account/Branch` | empty; row hides until filled |
@@ -79,12 +81,39 @@ Same page, **प्रवेश कोड परिवर्तन**. See the wa
 
 ## How the pieces work
 
-### Birth charts (`js/astro.js`)
+### Birth charts — सूर्यसिद्धान्त (`js/surya.js`, `js/astro.js`)
 
-Planetary positions come from Paul Schlyter's low-precision orbital elements, converted to
-the sidereal zodiac with a Lahiri ayanamsa (23.853° at J2000, +50.29″/year).
+Planetary longitudes are computed **by the Surya Siddhanta itself**, not by modern
+astronomy. `js/surya.js` implements the traditional process end to end: the revolution
+counts in a mahayuga, the ahargana from the Kali epoch with the देशान्तर correction for
+Ujjayini's meridian, the 24-entry जया table of radius 3438′, the manda and shighra
+epicycles interpolated between the quadrants, and the four-step correction order of
+II.43–45. The results are निरयन by construction, so no ayanamsa is subtracted — this is
+the siddhanta the Nepali patro and panchanga are themselves built on.
 
-Checked against known events while building:
+The engine was checked against Burgess's own worked example (1860 translation) for
+midnight, 1 January 1860, at Washington:
+
+| Check | Result |
+|---|---|
+| Ahargana since the Kali epoch | 1811945.4244 (Burgess: 1811945.42453) |
+| Mean longitudes, all nine bodies | match his table to under 2 arcseconds |
+| Mercury's शीघ्रोच्च and शीघ्रकेन्द्र | exact to the second |
+| देशान्तर correction for Mercury | 1°44′14″, exact |
+| True places, all seven planets | within 1 arcminute — the precision he printed |
+| Mesha Sankranti 2024–2027 | falls on the same day as the Nepali patro |
+
+Two notes on what this means. The Surya Siddhanta is a seventh-century model, so its
+planets are not where a telescope finds them: Saturn can be 6–7° from the modern value,
+Jupiter and Rahu 3–4°, the Moon about 2°, the Sun within about 0.1°. That is not a defect
+in this code — it is the siddhanta, and it is what a traditional Nepali chart shows.
+Against a modern sidereal frame the Surya Siddhanta's own zero point sits within about
+0.4° of Lahiri's today, so rashi and nakshatra usually agree; Saturn is the one that most
+often lands in a different sign.
+
+Set `calc.method` in `js/config.js` to `'drik'` to switch the whole site to the modern
+computation instead (Paul Schlyter's elements with the Lahiri ayanamsa, still in
+`js/astro.js`). That path was checked separately:
 
 | Check | Result |
 |---|---|
@@ -94,9 +123,9 @@ Checked against known events while building:
 | Ascendant, RAMC 0° at 28°N | 101.94° (tables give 101.9°) |
 | Lahiri ayanamsa for Dec 2026 | 24°13.8′ (published value ≈ 24°14′) |
 
-Good enough for rashi, nakshatra, pada, houses and dasha dates. It is **not** an
-ephemeris-grade library: individual planets can sit a few arcminutes off, which matters if
-a planet is within a hair of a sign boundary. The page says so to visitors.
+The lagna is the one thing not taken from the siddhanta: it is computed with the modern
+spherical formula and then placed in the Surya Siddhanta's frame using the offset between
+the two Suns, so that the Sun's house placement stays exactly as the siddhanta puts it.
 
 ### Bikram Sambat (`js/nepali.js`)
 
@@ -141,6 +170,23 @@ site with an existing count.
 
 ---
 
+### Devanagari typography
+
+Devanagari is not Latin and the stylesheet does not typeset it like Latin. Letter-spacing
+pulls the शिरोरेखा apart so the headline rule breaks into pieces, and negative tracking
+collides the conjuncts; Latin leading of 1.1–1.25 clips the matras that sit above and
+below the line, visibly so inside any box with `overflow: hidden`. `css/style.css`
+therefore keeps tracking and leading in custom properties and overrides them under
+`:root[lang="ne"]`, which `I18N.apply` keeps in step with the language switch. If you add
+a rule with `letter-spacing` or a tight `line-height`, route it through those variables
+rather than hard-coding a value.
+
+The webfonts (Martel, Mukta) are loaded from Google Fonts and both carry Devanagari. If
+the page is opened without a network the stack falls back to Noto Serif/Sans Devanagari,
+then Nirmala UI, which every current Windows has; the text stays readable but the shapes
+change. To make the site independent of Google, download the two families and self-host
+them with `@font-face`.
+
 ## Limits you should know about
 
 **The admin passcode is a gate, not security.** It is checked in JavaScript, and bookings
@@ -173,16 +219,6 @@ then mark it paid in the admin page.
 - **Export for records.** Admin → **CSV निर्यात** exports the rows currently filtered,
   with a BOM so Excel opens the Devanagari correctly.
 - **Language and theme** are remembered per visitor. The site opens in Nepali.
-
----
-
-## Hosting
-
-Any static host: GitHub Pages, Netlify, Vercel, Cloudflare Pages, or plain shared hosting
-over FTP. Upload the folder as it stands. The only external requests are the Google Fonts
-stylesheet and, on demand, the two PDF libraries from cdnjs.
-
-A custom domain and HTTPS are worth it — browsers warn on forms served over plain HTTP.
 
 ---
 

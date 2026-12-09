@@ -84,7 +84,7 @@
         <span class="panchang-date" id="pan-date">—</span>
       </div>
       <dl class="panchang-body" id="pan-body"></dl>
-      <div class="panchang-foot" data-i18n="pan.foot">काठमाडौं, मध्याह्न · निरयन, लाहिरी अयनांश</div>
+      <div class="panchang-foot" data-i18n="pan.foot">काठमाडौं, मध्याह्न · सूर्यसिद्धान्त अनुसार, निरयन गणना</div>
     </div>
   </div>
 </section>
@@ -531,10 +531,27 @@
       </div>
 
       <div class="map-card">
-        <h4 data-i18n="ct.visitTitle">प्रत्यक्ष भेटघाट</h4>
-        <p data-i18n="ct.visitText"></p>
-        <p data-addr style="font-weight:600; opacity:1"></p>
-        <a class="btn btn-primary btn-sm" data-maps href="#" target="_blank" rel="noopener" data-i18n="ct.directions">नक्सामा हेर्नुहोस्</a>
+        <div class="map-who">
+          <img class="map-face" src="assets/astrologer.jpg" alt="" width="60" height="60" loading="lazy" decoding="async">
+          <div class="map-who-t">
+            <strong data-name>ज्योतिष देव प्रसाद घिमिरे</strong>
+            <span data-i18n="ct.visitTitle">प्रत्यक्ष भेटघाट</span>
+          </div>
+        </div>
+        <p class="map-note" data-i18n="ct.visitText"></p>
+        <div class="map-pin">
+          <span class="map-pin-ico" aria-hidden="true">◉</span>
+          <div>
+            <div class="map-pin-addr" data-addr></div>
+            <div class="map-pin-geo" data-coords></div>
+          </div>
+        </div>
+        <div class="map-acts">
+          <a class="btn btn-gold btn-sm" data-nav href="#" target="_blank" rel="noopener">
+            <span aria-hidden="true">➤</span> <span data-i18n="ct.navigate">बाटो देखाउनुहोस्</span>
+          </a>
+          <a class="btn btn-ghost-light btn-sm" data-maps href="#" target="_blank" rel="noopener" data-i18n="ct.directions">नक्सामा हेर्नुहोस्</a>
+        </div>
       </div>
     </div>
   </div>
@@ -585,6 +602,7 @@
 <script src="js/config.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/nepali.js"></script>
+<script src="js/surya.js"></script>
 <script src="js/astro.js"></script>
 <script src="js/store.js"></script>
 <script src="js/kundali.js"></script>

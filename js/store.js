@@ -37,7 +37,11 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     },
     digits: function (s) { return String(s || '').replace(/\D/g, ''); },
-    pad: function (n, w) { return String(n).padStart(w || 2, '0'); },
+    pad: function (n, w) {
+      var s = String(n); w = w || 2;
+      while (s.length < w) { s = '0' + s; }
+      return s;
+    },
 
     /* 2026-12-09 */
     isoDate: function (d) {

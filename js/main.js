@@ -185,7 +185,16 @@
     document.querySelectorAll('[data-mailtxt]').forEach(function (el) { el.textContent = ct.email; });
     document.querySelectorAll('[data-addr]').forEach(function (el) { el.textContent = lang === 'ne' ? ct.addressNe : ct.addressEn; });
     document.querySelectorAll('[data-hours]').forEach(function (el) { el.textContent = lang === 'ne' ? ct.hoursNe : ct.hoursEn; });
-    document.querySelectorAll('[data-maps]').forEach(function (el) { el.href = ct.mapsUrl; });
+
+    var ll = ct.lat + ',' + ct.lng;
+    var viewUrl = 'https://www.google.com/maps/search/?api=1&query=' + ll;
+    var navUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + ll + '&travelmode=driving';
+    document.querySelectorAll('[data-maps]').forEach(function (el) { el.href = viewUrl; });
+    document.querySelectorAll('[data-nav]').forEach(function (el) { el.href = navUrl; });
+    document.querySelectorAll('[data-coords]').forEach(function (el) {
+      el.textContent = global.Nep.num(ct.lat.toFixed(5), lang) + '° N, '
+                     + global.Nep.num(ct.lng.toFixed(5), lang) + '° E';
+    });
   }
 
   /* ---------- visit counter ---------- */

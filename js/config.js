@@ -33,12 +33,21 @@ window.SITE_CONFIG = {
     whatsapp: '9779841589009',      // country code + number, no +, no spaces
     viber: '+9779841589009',
     email: 'baikunthareemal@gmail.com',
-    addressNe: 'बानियाँटार, काठमाडौं, नेपाल',
-    addressEn: 'Baniyatar, Kathmandu, Nepal',
+    addressNe: 'जल्पा चोक, बानियाँटार, काठमाडौं, नेपाल',
+    addressEn: 'Jalpa Chok, Baniyatar, Kathmandu, Nepal',
     hoursNe: 'आइतबार–शुक्रबार · बिहान ७:०० – बेलुका ७:००',
     hoursEn: 'Sunday–Friday · 7:00 AM – 7:00 PM',
-    mapsUrl: 'https://maps.google.com/?q=Baniyatar+Kathmandu+Nepal'
+    // नक्सा / Map — यी दुई संख्या बाहेक अर्को केही बद्लनु पर्दैन।
+    // Only these two numbers need changing; every map link is built from them.
+    lat: 27.747577,
+    lng: 85.317618,
+    mapZoom: 17
   },
+
+  /* --- गणित पद्धति / Calculation method ---
+     'surya' — सूर्यसिद्धान्त (नेपाली पात्रोको परम्परागत विधि)
+     'drik'  — दृक् गणित (आधुनिक, लाहिरी अयनांश) */
+  calc: { method: 'surya' },
 
   /* --- भुक्तानी / Payment. QR is uploaded from the admin page --- */
   payment: {
