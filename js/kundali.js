@@ -48,15 +48,35 @@
     var placeSel = document.getElementById('k-place');
     if (!placeSel) return;
 
+    /* 123 entries, so they go in <optgroup>s: the big towns first, then
+       all 77 districts province by province, then places abroad. */
     function fillPlaces() {
       var keep = placeSel.value;
       placeSel.innerHTML = '';
+
+      var bucket = {}, order = [];
       global.Nep.PLACES.forEach(function (p, i) {
-        var o = document.createElement('option');
-        o.value = String(i);
-        o.textContent = (L() === 'ne' ? p.ne : p.en);
-        placeSel.appendChild(o);
+        var g = p.g || 'other';
+        if (!bucket[g]) { bucket[g] = []; order.push(g); }
+        bucket[g].push([p, i]);
       });
+
+      order.forEach(function (g) {
+        var meta = global.Nep.PLACE_GROUPS && global.Nep.PLACE_GROUPS[g];
+        var parent = placeSel;
+        if (meta) {
+          parent = document.createElement('optgroup');
+          parent.label = (L() === 'ne' ? meta.ne : meta.en);
+          placeSel.appendChild(parent);
+        }
+        bucket[g].forEach(function (pair) {
+          var o = document.createElement('option');
+          o.value = String(pair[1]);
+          o.textContent = (L() === 'ne' ? pair[0].ne : pair[0].en);
+          parent.appendChild(o);
+        });
+      });
+
       var other = document.createElement('option');
       other.value = 'other';
       other.textContent = T('k.placeOther');
