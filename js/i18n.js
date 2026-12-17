@@ -43,7 +43,7 @@
 
       'about.eyebrow': 'परिचय',
       'about.title': 'ज्योतिषीको परिचय',
-      'about.p1': 'ज्योतिष देव प्रसाद घिमिरे वैदिक ज्योतिषको पाराशरी पद्धतिमा दीक्षित आचार्य हुनुहुन्छ। जन्मकुण्डली विश्लेषण, विवाह मिलान, मुहूर्त निर्धारण र ग्रहशान्तिका विधिमा उहाँको लामो अभ्यास छ।',
+      'about.p1': 'ज्योतिष देव प्रसाद घिमिरेले वैदिक ज्योतिषको पाराशरी पद्धति गुरुपरम्परा अनुसार, गुरुको प्रत्यक्ष सान्निध्यमा रहेर सिक्नुभएको हो। जन्मकुण्डली विश्लेषण, विवाह मिलान, मुहूर्त निर्धारण र ग्रहशान्तिका विधिमा उहाँको लामो अभ्यास छ।',
       'about.p2': 'उहाँको परामर्श भविष्यवाणीभन्दा बढी निर्णयमा केन्द्रित हुन्छ — कुन समय अनुकूल छ, कुन अवधिमा सतर्क रहनुपर्छ, र कुन उपाय व्यवहारमा टिक्छ। हरेक कुण्डली गणितीय आधारमा जाँचिन्छ र सेवाग्राहीलाई सरल नेपालीमा बुझाइन्छ।',
       'about.p3': 'नेपालभित्रका सेवाग्राहीलाई प्रत्यक्ष भेटघाट, र विदेशमा रहनुहुनेलाई फोन वा भिडियो मार्फत सेवा उपलब्ध छ। हरेक परामर्शपछि लिखित PDF प्रतिवेदन पठाइन्छ।',
       'about.cred': 'शिक्षा र दक्षता',
@@ -244,7 +244,7 @@
 
       'about.eyebrow': 'About',
       'about.title': 'About the astrologer',
-      'about.p1': 'Jyotish Dev Prasad Ghimire practises Vedic astrology in the Parashari tradition, with long experience in birth chart analysis, marriage matching, choosing auspicious dates and guidance on graha shanti.',
+      'about.p1': 'Jyotish Dev Prasad Ghimire learned the Parashari system of Vedic astrology in the traditional way, studying directly under his guru. He has long experience in birth chart analysis, marriage matching, choosing auspicious dates and guidance on graha shanti.',
       'about.p2': 'His readings are built around decisions rather than predictions — which periods favour a plan, where to stay careful, and which remedies a person can actually keep up. Every chart is checked against the calculation and explained in everyday language.',
       'about.p3': 'Clients in Nepal are seen in person; those abroad are read by phone or video. A written PDF report follows each consultation.',
       'about.cred': 'Training and expertise',
