@@ -227,6 +227,17 @@
             </div>
           </div>
 
+          <div class="grid-2" style="margin-top:15px">
+            <div class="field">
+              <label for="k-method" data-i18n="k.method">गणित पद्धति</label>
+              <select id="k-method">
+                <option value="surya" data-i18n="k.mSurya">सूर्य सिद्धान्त (परम्परागत)</option>
+                <option value="drik" data-i18n="k.mDrik">दृक् सिद्धान्त (आधुनिक)</option>
+              </select>
+            </div>
+            <p class="hint" id="k-method-hint" style="align-self:end; margin:0 0 9px"></p>
+          </div>
+
           <div class="pane-actions">
             <button type="button" class="btn btn-ghost" id="k-clear" data-i18n="k.clear">खाली गर्नुहोस्</button>
             <button type="submit" class="btn btn-primary" data-i18n="k.go">कुण्डली हेर्नुहोस्</button>
@@ -283,7 +294,7 @@
           </div>
 
           <p class="hint" style="margin-top:18px" id="k-gen"></p>
-          <p class="notice" style="margin-top:10px" data-i18n="k.disclaimer"></p>
+          <p class="notice" style="margin-top:10px" id="k-disclaimer" data-i18n="k.disclaimer"></p>
         </div>
 
         <div class="panel-head no-print" style="border-top:1px solid var(--line); border-bottom:0">

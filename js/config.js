@@ -45,8 +45,10 @@ window.SITE_CONFIG = {
   },
 
   /* --- गणित पद्धति / Calculation method ---
+     The default the chart form opens on.  A visitor may pick the other
+     from the form itself, and their choice is then remembered.
      'surya' — सूर्यसिद्धान्त (नेपाली पात्रोको परम्परागत विधि)
-     'drik'  — दृक् गणित (आधुनिक, लाहिरी अयनांश) */
+     'drik'  — दृक् सिद्धान्त (आधुनिक वेधगणित, लाहिरी अयनांश) */
   calc: { method: 'surya' },
 
   /* --- भुक्तानी / Payment. QR is uploaded from the admin page --- */

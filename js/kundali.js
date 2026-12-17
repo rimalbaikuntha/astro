@@ -19,6 +19,30 @@
     [280, 235], [235, 160], [280,  85], [235,  40]
   ];
 
+  /* ---------- गणित पद्धति / which ganita ----------
+     The visitor's choice is remembered between visits; the site-wide
+     default in config.js applies until they pick for themselves. */
+  var METHOD_KEY = 'jdg.calcMethod';
+
+  function savedMethod() {
+    var m = null;
+    try { m = localStorage.getItem(METHOD_KEY); } catch (e) {}
+    return global.Astro.resolveMethod(m);
+  }
+  function rememberMethod(m) {
+    try { localStorage.setItem(METHOD_KEY, m); } catch (e) {}
+  }
+  function currentMethod() {
+    var sel = document.getElementById('k-method');
+    return global.Astro.resolveMethod(sel ? sel.value : null);
+  }
+  function methodLabel(m) { return T(m === 'drik' ? 'k.mDrik' : 'k.mSurya'); }
+
+  function showMethodHint() {
+    var el = document.getElementById('k-method-hint');
+    if (el) { el.textContent = T(currentMethod() === 'drik' ? 'k.hDrik' : 'k.hSurya'); }
+  }
+
   /* ---------- form ---------- */
   function buildForm() {
     var placeSel = document.getElementById('k-place');
@@ -72,9 +96,23 @@
       ds.value = (+cur <= max) ? cur : '1';
     }
 
+    var methodSel = document.getElementById('k-method');
+    if (methodSel) {
+      methodSel.value = savedMethod();
+      showMethodHint();
+      methodSel.addEventListener('change', function () {
+        rememberMethod(currentMethod());
+        showMethodHint();
+        if (lastChart) { run(); }     // recast at once, so the two can be compared
+      });
+    }
+
     fillPlaces();
     fillBs();
-    document.addEventListener('langchange', function () { fillPlaces(); fillBs(); if (lastChart) renderResult(lastChart, lastInput); });
+    document.addEventListener('langchange', function () {
+      fillPlaces(); fillBs(); showMethodHint();
+      if (lastChart) renderResult(lastChart, lastInput);
+    });
 
     placeSel.addEventListener('change', function () {
       document.getElementById('k-coords').hidden = (placeSel.value !== 'other');
@@ -99,6 +137,8 @@
     });
     document.getElementById('k-clear').addEventListener('click', function () {
       document.getElementById('k-form').reset();
+      var ms = document.getElementById('k-method');
+      if (ms) { ms.value = savedMethod(); showMethodHint(); }
       document.getElementById('k-coords').hidden = true;
       document.getElementById('k-ad-wrap').hidden = false;
       document.getElementById('k-bs-wrap').hidden = true;
@@ -152,15 +192,17 @@
       placeName = (L() === 'ne' ? p.ne : p.en);
     }
 
+    var method = currentMethod();
     var input = {
       name: (document.getElementById('k-name').value || '').trim(),
       gender: document.getElementById('k-gender').value,
       date: date, hour: +tm[1], minute: +tm[2],
-      lat: lat, lon: lon, tz: tz, placeName: placeName
+      lat: lat, lon: lon, tz: tz, placeName: placeName, method: method
     };
     var chart = global.Astro.computeChart({
       year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(),
-      hour: input.hour, minute: input.minute, tzOffset: tz, lat: lat, lon: lon
+      hour: input.hour, minute: input.minute, tzOffset: tz, lat: lat, lon: lon,
+      method: method
     });
     lastChart = chart; lastInput = input;
     renderResult(chart, input);
@@ -229,6 +271,9 @@
       '<p class="hint">' + global.Util.esc(
         global.Util.longDate(input.date, lang) + ' · ' +
         global.Util.time12(input.hour, input.minute, lang) + ' · ' + input.placeName
+      ) + '</p>' +
+      '<p class="hint">' + global.Util.esc(
+        T('k.method') + ': ' + methodLabel(chart.method)
       ) + '</p>';
 
     /* summary tiles */
@@ -309,6 +354,9 @@
 
     document.getElementById('k-gen').textContent =
       T('k.generated') + ': ' + global.Util.longDate(new Date(), lang);
+
+    var disc = document.getElementById('k-disclaimer');
+    if (disc) { disc.textContent = T(chart.method === 'drik' ? 'k.discDrik' : 'k.discSurya'); }
   }
 
   /* ---------- PDF ---------- */
@@ -382,6 +430,7 @@
       T('k.lagna') + ': ' + (lang === 'ne' ? c.ascendant.signNe : c.ascendant.signEn),
       T('k.rashi') + ': ' + (lang === 'ne' ? moon.signNe : moon.signEn),
       T('k.nak') + ': ' + (lang === 'ne' ? moon.nakNe : moon.nakEn) + ' (' + T('k.pada') + ' ' + moon.pada + ')',
+      T('k.method') + ': ' + methodLabel(c.method),
       '',
       (lang === 'ne' ? 'विस्तृत फलादेशका लागि सम्पर्क गर्न चाहन्छु।' : 'I would like a full reading.')
     ].filter(Boolean);

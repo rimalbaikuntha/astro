@@ -166,21 +166,30 @@
 
   /* ---------- Main chart computation ----------
      opts: { year, month, day, hour, minute, tzOffset (hours, e.g. 5.75),
-             lat, lon }                                               */
+             lat, lon, method ('surya' | 'drik') }                     */
   /* ---------- which ganita? ----------
      'surya'  — सूर्यसिद्धान्त, the method Nepali panchangas are cast by.
                 Longitudes come out निरयन already, so nothing is subtracted;
                 the ayanamsa reported is the one the siddhanta itself implies,
                 and is used only to bring the lagna into the same frame.
-     'drik'   — दृक् गणित, the modern computation with the Lahiri ayanamsa,
-                kept for comparison.  Set CONFIG.calc.method to choose. */
-  function sidereal(d) {
-    var method = (global.CONFIG && global.CONFIG.calc && global.CONFIG.calc.method) || 'surya';
+     'drik'   — दृक् सिद्धान्त, the modern computation with the Lahiri ayanamsa.
+     The caller names one; failing that, SITE_CONFIG.calc.method sets the
+     default, and failing that the सूर्यसिद्धान्त is used. */
+  var METHODS = ['surya', 'drik'];
+
+  function resolveMethod(m) {
+    if (METHODS.indexOf(m) >= 0) { return m; }
+    var c = global.SITE_CONFIG && global.SITE_CONFIG.calc && global.SITE_CONFIG.calc.method;
+    return METHODS.indexOf(c) >= 0 ? c : 'surya';
+  }
+
+  function sidereal(d, method) {
+    method = resolveMethod(method);
     var sunTrop = sunPos(d).lon;
     var sid = {}, ay, retro, i;
     var keys = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'];
 
-    if (method !== 'drik' && global.Surya) {
+    if (method === 'surya' && global.Surya) {
       var jd = d + 2451543.5;
       var S = global.Surya.longitudes(jd);
       for (i = 0; i < keys.length; i++) { sid[keys[i]] = S[keys[i]]; }
@@ -219,7 +228,7 @@
     else if (utHours >= 24) { utHours -= 24; dayAdj = 1; }
     var d = dayNumber(y, m, D, 0) + dayAdj + utHours / 24;
 
-    var frame = sidereal(d);
+    var frame = sidereal(d, o.method);
     var ay = frame.ay, sid = frame.sid, retro = frame.retro;
 
     var asc = ascendant(d, utHours, o.lat, o.lon);
@@ -350,11 +359,12 @@
   }
 
   /* ---------- Panchanga for a plain calendar day (noon, Nepal) ---------- */
-  function panchangaFor(dateObj, lat, lon, tz) {
+  function panchangaFor(dateObj, lat, lon, tz, method) {
     return computeChart({
       year: dateObj.getFullYear(), month: dateObj.getMonth() + 1, day: dateObj.getDate(),
       hour: 12, minute: 0, tzOffset: tz == null ? 5.75 : tz,
-      lat: lat == null ? 27.7172 : lat, lon: lon == null ? 85.3240 : lon
+      lat: lat == null ? 27.7172 : lat, lon: lon == null ? 85.3240 : lon,
+      method: method
     });
   }
 
@@ -435,6 +445,8 @@
   global.Astro = {
     computeChart: computeChart,
     panchangaFor: panchangaFor,
+    METHODS: METHODS,
+    resolveMethod: resolveMethod,
     antardasha: antardasha,
     ashtakoot: ashtakoot,
     mangalDosha: mangalDosha,
