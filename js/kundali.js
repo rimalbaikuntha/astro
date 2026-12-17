@@ -352,11 +352,55 @@
       antarWrap.hidden = true;
     }
 
+    renderPhala(chart, input, lang);
+
     document.getElementById('k-gen').textContent =
       T('k.generated') + ': ' + global.Util.longDate(new Date(), lang);
 
     var disc = document.getElementById('k-disclaimer');
     if (disc) { disc.textContent = T(chart.method === 'drik' ? 'k.discDrik' : 'k.discSurya'); }
+  }
+
+  /* ---------- ग्रहफल र भविष्यफल ---------- */
+  function renderPhala(chart, input, lang) {
+    var wrap = document.getElementById('k-phala-wrap');
+    if (!wrap || !global.Phala) { return; }
+    var E = global.Util.esc;
+    var para = function (lines) {
+      return lines.map(function (x) { return '<p>' + E(x) + '</p>'; }).join('');
+    };
+
+    document.getElementById('k-phala-sum').innerHTML =
+      para(global.Phala.summary(chart, lang));
+
+    var yg = global.Phala.yogas(chart, lang);
+    document.getElementById('k-yoga-wrap').hidden = !yg.length;
+    document.getElementById('k-yoga').innerHTML =
+      yg.map(function (y) { return '<li>' + E(y) + '</li>'; }).join('');
+
+    var ne = lang === 'ne';
+    var DIG = {
+      exalted:     [ne ? 'उच्च' : 'exalted', 'up'],
+      own:         [ne ? 'स्वगृही' : 'own sign', 'up'],
+      friend:      [ne ? 'मित्र' : 'friendly', ''],
+      neutral:     [ne ? 'सम' : 'neutral', ''],
+      enemy:       [ne ? 'शत्रु' : 'inimical', 'down'],
+      debilitated: [ne ? 'नीच' : 'debilitated', 'down'],
+      none:        [null, '']
+    };
+    document.getElementById('k-graha').innerHTML =
+      global.Phala.grahaPhala(chart, lang).map(function (g) {
+        var d = DIG[g.dignity] || DIG.none;
+        return '<div class="phala-card"><div class="pg">' +
+               '<span class="pn">' + E(g.name) + '</span>' +
+               (d[0] ? '<span class="pd ' + d[1] + '">' + E(d[0]) + '</span>' : '') +
+               '</div><p>' + E(g.text) + '</p></div>';
+      }).join('');
+
+    document.getElementById('k-forecast').innerHTML =
+      para(global.Phala.forecast(chart, input, lang, new Date()));
+
+    wrap.hidden = false;
   }
 
   /* ---------- PDF ---------- */

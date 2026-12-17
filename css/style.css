@@ -457,6 +457,29 @@ tr.row-now { background: var(--accent-soft); }
 tr.row-now td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .sub-head { font-family: var(--font-display); font-size: 17px; margin: 24px 0 11px; }
 
+/* ---------- ग्रहफल / the reading ---------- */
+.phala-head { font-family: var(--font-display); font-size: 14.5px; font-weight: 700;
+  color: var(--accent-strong); margin: 20px 0 9px; letter-spacing: .01em; }
+.phala-block { border-left: 3px solid var(--accent); background: var(--accent-soft);
+  border-radius: 0 var(--radius) var(--radius) 0; padding: 13px 16px; }
+.phala-block p { margin: 0 0 8px; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
+.phala-block p:last-child { margin-bottom: 0; }
+.phala-list { margin: 0; padding-left: 20px; }
+.phala-list li { font-size: 14px; line-height: 1.75; color: var(--ink-2); margin-bottom: 7px; }
+.phala-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.phala-card { background: var(--surface); padding: 13px 15px; }
+.phala-card .pg { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
+.phala-card .pn { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--deep); }
+.phala-card .pd { font-size: 11.5px; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid var(--line-strong); color: var(--muted); }
+.phala-card .pd.up { color: var(--good); border-color: currentColor; }
+.phala-card .pd.down { color: var(--crit); border-color: currentColor; }
+.phala-card p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--ink-2); }
+.phala-note { margin-top: 12px; }
+@media (max-width: 620px) { .phala-grid { grid-template-columns: 1fr; } }
+@media print { .phala-grid { grid-template-columns: 1fr 1fr; } }
+
 /* ---------- testimonials ---------- */
 .quote-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
 .quote { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; position: relative; }
