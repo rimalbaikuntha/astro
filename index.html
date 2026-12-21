@@ -37,6 +37,7 @@
     <nav class="nav" aria-label="Main">
       <a href="#about"    data-i18n="nav.about">परिचय</a>
       <a href="#services" data-i18n="nav.services">सेवाहरू</a>
+      <a href="#rashifal" data-i18n="nav.rashifal">राशिफल</a>
       <a href="#kundali"  data-i18n="nav.kundali">कुण्डली</a>
       <a href="#booking"  data-i18n="nav.booking">बुकिङ</a>
       <a href="#faq"      data-i18n="nav.faq">जिज्ञासा</a>
@@ -54,6 +55,7 @@
     <div class="wrap drawer-in">
       <a href="#about"    data-i18n="nav.about">परिचय</a>
       <a href="#services" data-i18n="nav.services">सेवाहरू</a>
+      <a href="#rashifal" data-i18n="nav.rashifal">राशिफल</a>
       <a href="#kundali"  data-i18n="nav.kundali">कुण्डली</a>
       <a href="#booking"  data-i18n="nav.booking">बुकिङ</a>
       <a href="#faq"      data-i18n="nav.faq">जिज्ञासा</a>
@@ -103,6 +105,36 @@
   <div class="wrap showband-in">
     <p class="showband-line" data-i18n="band.line"></p>
     <p class="showband-sub"><span data-i18n="band.sub">परामर्श कक्ष</span> · <span data-addr></span></p>
+  </div>
+</section>
+
+<!-- ================= daily rashifal ================= -->
+<section class="section" id="rashifal">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow" data-i18n="rf.eyebrow">दैनिक</div>
+      <h2 class="section-title" data-i18n="rf.title">आजको राशिफल</h2>
+      <p class="section-sub" data-i18n="rf.sub"></p>
+    </div>
+
+    <div class="rf-bar">
+      <div class="rf-when">
+        <strong id="rf-date">—</strong>
+        <span id="rf-pan"></span>
+      </div>
+      <div class="rf-clock">
+        <span class="dot-live" aria-hidden="true"></span>
+        <span data-i18n="rf.next">नयाँ राशिफल आउन</span>
+        <b id="rf-countdown">—</b>
+      </div>
+    </div>
+
+    <p class="rf-prompt" data-i18n="rf.pickPrompt"></p>
+    <div class="rf-grid" id="rf-grid"></div>
+    <div class="rf-detail" id="rf-detail" role="region" aria-live="polite" hidden></div>
+
+    <p class="rf-hint" data-i18n="rf.hint"></p>
+    <p class="rf-foot" data-i18n="rf.foot"></p>
   </div>
 </section>
 
@@ -605,6 +637,7 @@
         <ul>
           <li><a href="#about"    data-i18n="nav.about">परिचय</a></li>
           <li><a href="#services" data-i18n="nav.services">सेवाहरू</a></li>
+          <li><a href="#rashifal" data-i18n="nav.rashifal">राशिफल</a></li>
           <li><a href="#kundali"  data-i18n="nav.kundali">कुण्डली</a></li>
           <li><a href="#booking"  data-i18n="nav.booking">बुकिङ</a></li>
           <li><a href="admin.html" data-i18n="nav.admin">प्रशासन</a></li>
@@ -637,6 +670,8 @@
 <script src="js/surya.js"></script>
 <script src="js/astro.js"></script>
 <script src="js/phala.js"></script>
+<script src="js/rashifal-text.js"></script>
+<script src="js/rashifal.js"></script>
 <script src="js/store.js"></script>
 <script src="js/kundali.js"></script>
 <script src="js/booking.js"></script>

@@ -146,7 +146,11 @@
   function renderPanchanga() {
     var body = document.getElementById('pan-body');
     if (!body) return;
-    var lang = L(), today = new Date();
+    var lang = L();
+    /* the Nepal day, not the reader's — a visitor in Dallas should
+       see the same पञ्चाङ्ग as one in Kathmandu */
+    var np = global.Rashifal ? global.Rashifal.nepalToday() : null;
+    var today = np ? new Date(np.y, np.m - 1, np.d) : new Date();
     var c = global.Astro.panchangaFor(today, 27.7172, 85.3240, 5.75);
     var p = c.panchanga;
     var R = lang === 'ne' ? global.Astro.RASHI_NE : global.Astro.RASHI_EN;
@@ -225,6 +229,7 @@
     renderIdentity();
     renderServices();
     renderPanchanga();
+    if (global.Rashifal) global.Rashifal.render();
     renderContact();
     renderVisits();
     renderFooter();
@@ -235,6 +240,7 @@
     initLang();
     initNav();
     renderAll();
+    if (global.Rashifal) global.Rashifal.init();
     if (global.Kundali) global.Kundali.init();
     if (global.Booking) global.Booking.init();
   }

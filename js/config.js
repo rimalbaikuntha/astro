@@ -11,8 +11,8 @@ window.SITE_CONFIG = {
     titleNe: 'वैदिक ज्योतिषाचार्य',
     titleEn: 'Vedic Astrologer',
     initials: 'दे',
-    experienceYears: 25,
-    consultations: 12000,
+    experienceYears: 10,
+    consultations: 1000,
     /* REPLACE: वास्तविक शिक्षा र उपाधि राख्नुहोस् */
     creditsNe: [
       'वैदिक ज्योतिष — पाराशरी पद्धति',

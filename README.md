@@ -12,7 +12,8 @@ in a browser, or drop the folder on any host.
 ## Files
 
 ```
-index.html        Public site: home, profile, services, kundali tool, booking, FAQ, contact
+index.html        Public site: home, profile, daily rashifal, services, kundali tool,
+                  booking, FAQ, contact
 admin.html        Customer management (passcode gate)
 css/style.css     All styling, light + dark themes, print styles
 js/config.js      >>> EDIT THIS FIRST <<< name, contact, payment IDs, services
@@ -20,6 +21,9 @@ js/i18n.js        Every visible string, in Nepali and English
 js/nepali.js      Bikram Sambat <-> AD conversion, Devanagari numerals, birth-place list
 js/surya.js       Surya Siddhanta planetary mathematics (traditional, निरयन)
 js/astro.js       Chart assembly: ascendant, houses, navamsa, panchanga, Vimshottari dasha
+js/rashifal.js    आजको राशिफल: Nepal-day clock, गोचर scoring, no-repeat wording
+js/rashifal-text.js
+                  Every sentence the राशिफल can use, नेपाली and English
 js/store.js       localStorage layer (bookings, settings, visits) + shared helpers
 js/kundali.js     Birth-chart form, D1/D9 chart drawing, tables, PDF export
 js/booking.js     Four-step booking flow and QR payment panel
@@ -127,6 +131,57 @@ The lagna is the one thing not taken from the siddhanta: it is computed with the
 spherical formula and then placed in the Surya Siddhanta's frame using the offset between
 the two Suns, so that the Sun's house placement stays exactly as the siddhanta puts it.
 
+### Daily rashifal (`js/rashifal.js`, `js/rashifal-text.js`)
+
+The twelve readings on the home page are generated in the visitor's browser. Nothing is
+fetched, nothing is written by hand each morning, and there is no list of pre-written days
+to run out of.
+
+**The day is the Nepal day.** Nepal keeps UTC+05:45 and has never used daylight saving, so
+the date is found by shifting the clock 345 minutes and reading the UTC fields. The reading
+turns over at 00:00 in Kathmandu for everyone — a reader in Sydney at 4 a.m. and one in
+Dallas at 1 p.m. see the same राशिफल, because both are reading the same Nepal day. A clock
+ticks once a second; it also re-checks on `visibilitychange` and on window focus, so a
+laptop that slept through midnight, or a tab left open for a week, still turns over on
+waking. The पञ्चाङ्ग panel in the hero follows the same Nepal day.
+
+**The reading comes from the chart.** `astro.js` casts the chart for that Nepal day
+(Kathmandu, noon, निरयन). For each of the twelve चन्द्र राशि, `rashifal.js` counts which
+house every planet is transiting *from that राशि* and checks it against the classical
+गोचर table — सूर्य favourable in 3, 6, 10, 11; चन्द्र in 1, 3, 6, 7, 10, 11; शनि in 3, 6, 11;
+and so on (Phaladeepika XXVI, BPHS गोचराध्याय). Each verdict is weighted by the planet and
+again by how unusual that verdict is: शनि is favourable from only three houses and शुक्र
+from nine, so a favourable शनि counts for much more. Without that second weighting every
+राशि would score below zero every day.
+
+The totals become a one-to-five rating. The cut-offs were set from the real spread of six
+months of charts, so the ratings come out at roughly 8 / 23 / 33 / 25 / 11 per cent from
+one star to five — an ordinary day lands on three and the extremes stay rare. साढेसाती,
+कण्टक शनि and अष्टम शनि are flagged separately when शनि stands in the 12th/1st/2nd, 4th or
+8th from the राशि.
+
+**वेध is not applied.** The obstruction rule that can cancel a transit result needs the
+full वेध table and a judgement this page does not make. The footnote under the section
+says so, in both languages.
+
+**No two readings repeat.** Each of the seven lines — दिन, काम, धन, सम्बन्ध, स्वास्थ्य,
+सल्लाह, उपाय — is drawn from a pool in `rashifal-text.js`, chosen *by index* so that the
+Nepali and the English say the same thing. The picker refuses a line already given to
+another राशि that day, and refuses a line this राशि was given in the last five days: it
+replays the previous five days to know what they were, which is cheap because the whole
+thing is deterministic. Tokens inside a line — the house, the planet, the नक्षत्र, the
+तिथि — are filled from that day's real chart, so even two readings cut from the same
+template do not read alike. Checked over 180 consecutive days: 15,120 lines, no duplicate
+within a day, no repeat for a राशि inside five days.
+
+Because everything is seeded from the Nepal date, two visitors anywhere in the world see
+the identical reading, and so does the same visitor reloading the page.
+
+**To add or change wording**, edit `js/rashifal-text.js` only. The two rules it must keep
+are written at the top of the file: `ne` and `en` must hold the same number of lines for
+every key in the same order, and no pool may drop below twelve lines (eight for उपाय),
+because the picker needs room to avoid repeating itself.
+
 ### Bikram Sambat (`js/nepali.js`)
 
 Month-length table for BS 2000–2090 (AD 1943-04-14 to 2034-04-13), taken from the
@@ -205,6 +260,11 @@ of it".
 service (Formspree, Basin, Google Apps Script) or your own endpoint, and have
 `js/admin.js` read the list from there instead of `Store.getBookings()`. Both are single
 functions, kept separate for exactly this reason.
+
+**The राशिफल is generated, not written by the ज्योतिषी.** It applies the standard गोचर
+rules to the day's chart and says so under the section. It is general guidance for twelve
+groups of people; it is not a reading of anybody's own कुण्डली, and the page points the
+visitor at a consultation for that.
 
 **Payments are not verified.** The visitor types a transaction code; nobody checks it.
 Confirm each payment in your own eSewa or Khalti app before treating a booking as paid,

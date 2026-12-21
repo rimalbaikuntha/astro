@@ -625,6 +625,100 @@ tr.row-now td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .mini:hover { background: var(--surface-2); color: var(--ink); }
 .mini.danger:hover { background: var(--crit-soft); border-color: var(--crit); color: var(--crit); }
 
+/* ---------- आजको राशिफल ----------
+   Twelve cards on an almanac grid. The card is a button: it carries
+   the राशि, its नामाक्षर and the day's rating, and opens the full
+   reading in the panel below. Devanagari leading is already loosened
+   at the :root[lang="ne"] block, so nothing here clips a matra. */
+.rf-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  background: var(--surface); border-radius: var(--radius);
+  padding: 13px 17px; margin-bottom: 18px;
+}
+.rf-when strong { display: block; font-size: 15.5px; color: var(--ink); }
+.rf-when span { font-size: 13px; color: var(--muted); }
+.rf-clock {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--ink-2);
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 14px;
+}
+.rf-clock b { font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--ink); }
+
+.rf-prompt { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+
+.rf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 13px; }
+.rf-card {
+  display: flex; flex-direction: column; gap: 4px; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 15px 15px; cursor: pointer; font-family: var(--font-body);
+  box-shadow: var(--shadow-sm); transition: box-shadow .18s, transform .18s, border-color .18s;
+}
+.rf-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.rf-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rf-card.on { border-color: var(--accent); box-shadow: var(--shadow-md); background: var(--accent-soft); }
+.rf-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.rf-glyph {
+  width: 24px; height: 24px; flex: none; display: grid; place-items: center;
+  border-radius: 50%; background: var(--deep-soft); color: var(--deep);
+  font-size: 12.5px; font-weight: 700;
+}
+.rf-name { font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--ink); line-height: var(--lead-tight); }
+.rf-latin { font-size: 11.5px; letter-spacing: var(--track-th); text-transform: uppercase; color: var(--muted); }
+.rf-akshar { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
+.rf-tone { font-size: 12.5px; font-weight: 600; margin-top: 6px; }
+.rf-tone.t5, .rf-tone.t4 { color: var(--good); }
+.rf-tone.t3 { color: var(--muted); }
+.rf-tone.t2 { color: var(--warn); }
+.rf-tone.t1 { color: var(--crit); }
+
+.rf-stars { white-space: nowrap; font-size: 12.5px; letter-spacing: .5px; }
+.rf-star { color: var(--line-strong); }
+.rf-star.on { color: var(--accent); }
+
+.rf-detail {
+  margin-top: 18px; background: var(--surface);
+  border: 1px solid var(--line); border-top: 3px solid var(--accent);
+  border-radius: var(--radius); padding: 20px 22px 22px; box-shadow: var(--shadow-md);
+}
+.rf-d-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.rf-d-head h3 { font-size: 23px; }
+.rf-d-latin { font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: var(--track-th); }
+.rf-d-basis { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.rf-d-head .rf-stars { font-size: 16px; flex: none; }
+.rf-warn {
+  font-size: 13.5px; color: var(--warn); background: var(--warn-soft);
+  border: 1px solid var(--line); border-left: 3px solid var(--warn);
+  border-radius: var(--radius-sm); padding: 9px 13px; margin-bottom: 15px;
+}
+.rf-lines { display: grid; gap: 11px; margin: 0 0 16px; }
+.rf-line { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: baseline;
+  padding-bottom: 11px; border-bottom: 1px solid var(--line); }
+.rf-line:last-child { border-bottom: 0; padding-bottom: 0; }
+.rf-line dt { font-size: 12px; font-weight: 700; letter-spacing: var(--track-th);
+  text-transform: uppercase; color: var(--accent-strong); }
+.rf-line dd { margin: 0; font-size: 15px; color: var(--ink-2); }
+.rf-lucky {
+  display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13.5px; color: var(--ink-2);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 11px 15px; margin-bottom: 16px;
+}
+.rf-lucky b { color: var(--muted); font-weight: 600; margin-right: 5px; }
+.rf-acts { display: flex; flex-wrap: wrap; gap: 9px; }
+
+.rf-hint { font-size: 13.5px; color: var(--ink-2); margin-top: 18px; }
+.rf-foot { font-size: 12.5px; color: var(--muted); margin-top: 8px; max-width: 86ch; }
+
+@media (max-width: 620px) {
+  .rf-grid { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 10px; }
+  .rf-card { padding: 12px 12px 13px; }
+  .rf-name { font-size: 17px; }
+  .rf-akshar { font-size: 11px; }
+  .rf-detail { padding: 16px 15px 18px; }
+  .rf-line { grid-template-columns: 1fr; gap: 3px; }
+}
+
 /* ---------- print ---------- */
 @media print {
   .topbar, .wa-float, .no-print, .foot, .toast-wrap, .drawer, .modal, .showband { display: none !important; }
@@ -634,6 +728,8 @@ tr.row-now td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   .table-scroll { overflow: visible; }
   table.data { min-width: 0; }
   .print-only { display: block !important; }
+  .rf-grid, .rf-clock, .rf-prompt { display: none !important; }
+  .rf-detail { box-shadow: none; break-inside: avoid; }
   .page-break { break-before: page; }
   a { text-decoration: none; }
 }
