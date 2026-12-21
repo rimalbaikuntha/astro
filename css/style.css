@@ -645,6 +645,7 @@ tr.row-now td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
   border-radius: 999px; padding: 6px 14px;
 }
 .rf-clock b { font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--ink); }
+.rf-clock span:empty { display: none; }   /* English needs no tail after the time */
 
 .rf-prompt { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
 

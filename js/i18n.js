@@ -44,8 +44,8 @@
 
       'rf.eyebrow': 'दैनिक',
       'rf.title': 'आजको राशिफल',
-      'rf.sub': 'चन्द्र राशि (नाम राशि) अनुसार, आजकै ग्रहगोचरको गणनाबाट। हरेक दिन नेपाली समय राति १२ बजे नयाँ हुन्छ।',
       'rf.next': 'नयाँ राशिफल आउन',
+      'rf.nextTail': 'बाँकी छ',
       'rf.pickPrompt': 'विस्तृत राशिफल हेर्न आफ्नो राशिमा थिच्नुहोस्।',
       'rf.hint': 'आफ्नो राशि थाहा छैन? कार्डमा लेखिएका नामाक्षरमध्ये आफ्नो नामको पहिलो अक्षर खोज्नुहोस्, वा जन्ममिति हालेर तलको निःशुल्क कुण्डलीबाट चन्द्र राशि निकाल्नुहोस्।',
       'rf.foot': 'गणना काठमाडौं (२७°४३′ उ., ८५°१९′ पू.), मध्याह्न · सूर्यसिद्धान्त, निरयन। चन्द्र राशिबाट ग्रहगोचरका आधारमा; वेध विचार गरिएको छैन। यो सामान्य दिशानिर्देश मात्र हो — व्यक्तिगत निर्णयका लागि आफ्नै जन्मकुण्डली हेराउनुहोस्।',
@@ -282,8 +282,8 @@
 
       'rf.eyebrow': 'Daily',
       'rf.title': 'Today\u2019s Rashifal',
-      'rf.sub': 'By Moon sign (naam rashi), worked out from the planetary transits of the day itself. It turns over at midnight, Nepal time.',
       'rf.next': 'Next reading in',
+      'rf.nextTail': '',
       'rf.pickPrompt': 'Tap your sign for the full reading.',
       'rf.hint': 'Not sure of your sign? Look for the first syllable of your name among the syllables on the cards, or enter your birth details in the free chart below and read the Moon sign from it.',
       'rf.foot': 'Computed for Kathmandu (27\u00b043\u2032N, 85\u00b019\u2032E) at noon, Surya Siddhanta, sidereal. Based on planetary transits counted from the Moon sign; vedha is not applied. General guidance only \u2014 for a personal decision, have your own birth chart read.',
