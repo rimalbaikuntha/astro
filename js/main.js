@@ -55,6 +55,18 @@
   }
 
   /* ---------- nav ---------- */
+  /* The brand reloads the page rather than jumping to an anchor.
+     location.replace is used, not reload: it drops any #hash, so a
+     reader deep in the page lands back at the top on a fresh load. */
+  function initBrand() {
+    var brand = document.querySelector('.brand');
+    if (!brand || document.body.dataset.page === 'admin') return;
+    brand.addEventListener('click', function (e) {
+      e.preventDefault();
+      global.location.replace(global.location.pathname + global.location.search);
+    });
+  }
+
   function initNav() {
     var btn = document.getElementById('menu-btn');
     var drawer = document.getElementById('drawer');
@@ -238,6 +250,7 @@
   function init() {
     initTheme();
     initLang();
+    initBrand();
     initNav();
     renderAll();
     if (global.Rashifal) global.Rashifal.init();
