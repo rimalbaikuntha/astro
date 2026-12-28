@@ -1,12 +1,26 @@
 /* ============================================================
    astro.js — ज्योतिषीय गणना / Sidereal astrology engine
    ------------------------------------------------------------
-   Pure functions, no dependencies. Positions follow Paul
-   Schlyter's low-precision orbital-element method (Sun and Moon
-   within ~1 arcminute, planets within a few arcminutes), then
-   shifted to the sidereal zodiac with a Lahiri ayanamsa.
-   Accurate enough for rashi, nakshatra, pada and dasha; it is
-   not an ephemeris-grade library.
+   Pure functions. Two ganitas live here, chosen by `method`:
+
+     'surya' — सूर्यसिद्धान्त, computed in surya.js.  निरयन by
+               construction, so no ayanamsa is subtracted.  This
+               is what a Nepali patro is cast by, and the default.
+
+     'drik'  — दृक् सिद्धान्त.  The Sun and the Moon come from the
+               series in ephem.js (Meeus ch. 25 and 47, verified
+               against his worked examples and against four
+               published new moons); Mercury through Saturn from
+               Paul Schlyter's orbital elements, good to a couple
+               of arcminutes.  Shifted to the sidereal zodiac by
+               the mean Lahiri (चित्रपक्ष) ayanamsa, with राहु the
+               mean node, as Lahiri's own tables have it.
+
+   Neither is an ephemeris-grade library, and neither needs to be:
+   a chart is read to the sign, the नक्षत्र and the पाद, the finest
+   of which is 3°20′ wide.  What does matter, and is handled, is
+   ΔT and the right UTC offset for the birth date — an hour of
+   error there moves the लग्न by about fifteen degrees.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -121,10 +135,18 @@
     return { lon: lon, lat: lat, r: Math.sqrt(xg*xg + yg*yg + zg*zg) };
   }
 
-  /* ---------- Lahiri ayanamsa (approximation) ---------- */
+  /* ---------- Lahiri (चित्रपक्ष) ayanamsa ----------
+     The mean ayanamsa: 23°51′10.6″ at J2000.0, carried by the
+     IAU general precession in longitude,
+         p = 5029.0966″ T + 1.11113″ T² − 0.000006″ T³
+     with T in Julian centuries from J2000.0.  No nutation is
+     included, which is Lahiri's own definition.                */
+  var AYAN_J2000 = 23 + 51 / 60 + 10.6 / 3600;     /* 23.852944° */
+
   function ayanamsa(d) {
-    var years = d / 365.25;                 // from 2000 Jan 0.0
-    return 23.853 + years * 0.0139694;      // ~50.29" per year
+    var T = (d - 1.5) / 36525;              /* d is from 2000 Jan 0.0 */
+    var p = 5029.0966 * T + 1.11113 * T * T - 0.000006 * T * T * T;
+    return AYAN_J2000 + p / 3600;
   }
 
   /* ---------- Ascendant ---------- */
@@ -198,27 +220,77 @@
       return { sid: sid, ay: ay, retro: retro, method: 'surya' };
     }
 
+    /* ---- दृक् सिद्धान्त ----
+       The Sun and the Moon come from the series in ephem.js, which
+       are checked against Meeus's worked examples; Mercury through
+       Saturn stay on Schlyter's elements, which hold a couple of
+       arcminutes — far inside the tolerance of a sign, a नक्षत्र or
+       a पाद.  The Moon gets the better treatment because it alone
+       sets the नक्षत्र that the whole Vimshottari dasha hangs on. */
     ay = ayanamsa(d);
-    var moon = moonPos(d);
-    var raw = {
-      Sun: sunTrop, Moon: moon.lon,
-      Mercury: planetPos('Mercury', d).lon,
-      Venus:   planetPos('Venus', d).lon,
-      Mars:    planetPos('Mars', d).lon,
-      Jupiter: planetPos('Jupiter', d).lon,
-      Saturn:  planetPos('Saturn', d).lon,
-      Rahu:    moon.node
-    };
-    raw.Ketu = rev(raw.Rahu + 180);
-    retro = {};
-    var d2 = d + 2 / 24;
-    ['Mercury','Venus','Mars','Jupiter','Saturn'].forEach(function (p) {
-      var diff = ((planetPos(p, d2).lon - raw[p] + 540) % 360) - 180;
-      retro[p] = diff < 0;
-    });
-    retro.Rahu = true; retro.Ketu = true; retro.Sun = false; retro.Moon = false;
+    var raw = trueTropical(d);
     for (i = 0; i < keys.length; i++) { sid[keys[i]] = rev(raw[keys[i]] - ay); }
-    return { sid: sid, ay: ay, retro: retro, method: 'drik' };
+    return { sid: sid, ay: ay, retro: retroFrom(raw, d), method: 'drik' };
+  }
+
+  /* Apparent tropical longitudes for the दृक् path, all in one
+     frame: referred to the mean equinox of date with the nutation
+     in longitude added, which is what sidereal software means by
+     "apparent" before the ayanamsa is taken off. */
+  function trueTropical(d) {
+    if (!global.Ephem) {                       /* ephem.js absent: fall back */
+      var mFall = moonPos(d);
+      return {
+        Sun: sunPos(d).lon, Moon: mFall.lon,
+        Mercury: planetPos('Mercury', d).lon, Venus: planetPos('Venus', d).lon,
+        Mars: planetPos('Mars', d).lon, Jupiter: planetPos('Jupiter', d).lon,
+        Saturn: planetPos('Saturn', d).lon,
+        Rahu: rev(mFall.node), Ketu: rev(mFall.node + 180)
+      };
+    }
+    /* the series want dynamical time; a birth hour is civil time */
+    var year = 2000 + (d - 1.5) / 365.25;
+    var T = (d - 1.5 + global.Ephem.deltaT(year) / 86400) / 36525;
+    var mo = global.Ephem.moon(T);
+    var su = global.Ephem.sun(T);
+    var dPsi = global.Ephem.nutation(T).dPsi;
+
+    var out = {
+      Sun:  su.apparent,
+      Moon: rev(mo.lon + dPsi),
+      Rahu: rev(mo.node + dPsi)              /* the mean node, as Lahiri uses */
+    };
+    out.Ketu = rev(out.Rahu + 180);
+    ['Mercury','Venus','Mars','Jupiter','Saturn'].forEach(function (p) {
+      out[p] = rev(planetPos(p, d).lon + dPsi);
+    });
+    return out;
+  }
+
+  /* Retrograde, and daily motion, by central difference over one
+     day.  Doing it this way means चेष्टा बल and the ᴿ marks agree
+     with each other and with whichever series produced the place. */
+  function retroFrom(raw, d) {
+    var back = trueTropical(d - 0.5), fwd = trueTropical(d + 0.5), r = {};
+    Object.keys(raw).forEach(function (k) {
+      var diff = ((fwd[k] - back[k] + 540) % 360) - 180;
+      r[k] = diff < 0;
+    });
+    r.Rahu = true; r.Ketu = true;             /* the nodes always go backward */
+    r.Sun = false; r.Moon = false;
+    return r;
+  }
+
+  /* Sidereal daily motion in degrees, per body.  Needed by चेष्टा
+     बल, and by anything that wants to know how fast a planet is
+     moving rather than merely which way. */
+  function speeds(d, method) {
+    var a = sidereal(d - 0.5, method).sid, b = sidereal(d + 0.5, method).sid, out = {};
+    Object.keys(b).forEach(function (k) {
+      var diff = ((b[k] - a[k] + 540) % 360) - 180;
+      out[k] = diff;
+    });
+    return out;
   }
 
   function computeChart(o) {
@@ -235,11 +307,12 @@
     var ascSid = rev(asc.tropical - ay);
     var lagnaSign = Math.floor(ascSid / 30);
 
+    var spd = speeds(d, frame.method);
     var planets = [];
     ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn','Rahu','Ketu'].forEach(function (key) {
-      planets.push(makeBody(key, sid[key], lagnaSign, retro[key]));
+      planets.push(makeBody(key, sid[key], lagnaSign, retro[key], spd[key]));
     });
-    var ascBody = makeBody('Asc', ascSid, lagnaSign, false);
+    var ascBody = makeBody('Asc', ascSid, lagnaSign, false, 0);
 
     /* Panchanga */
     var sunSid = sid.Sun, moonSid = sid.Moon;
@@ -262,12 +335,23 @@
     var moonNak = Math.floor(moonSid / (360 / 27));
     var dasha = vimshottari(moonSid, { y:y, m:m, d:D, hour:o.hour, minute:o.minute });
 
+    /* भाव मध्य — the midpoint of each house, equal from the लग्न
+       degree.  The chart itself is whole-sign (राशि = भाव), as the
+       Parashari tradition and every Nepali patro draw it; these
+       cusps exist only so भाव बल has a midpoint to measure from. */
+    var bhava = [];
+    for (var bi = 0; bi < 12; bi++) { bhava.push(rev(ascSid + 30 * bi)); }
+
     return {
       julianDay: d + 2451543.5,
       method: frame.method,
       ayanamsa: ay,
       ascendant: ascBody,
       lagnaSign: lagnaSign,
+      bhavaMadhya: bhava,
+      sidTime: asc.lst,
+      lat: o.lat, lon: o.lon, tzOffset: o.tzOffset,
+      hour: o.hour, minute: o.minute,
       planets: planets,
       navamsa: planets.map(function (p) { return navamsaSign(p.lon); }),
       navamsaAsc: navamsaSign(ascSid),
@@ -285,7 +369,7 @@
     };
   }
 
-  function makeBody(key, sid, lagnaSign, isRetro) {
+  function makeBody(key, sid, lagnaSign, isRetro, speed) {
     var sign = Math.floor(sid / 30);
     var degInSign = sid - sign * 30;
     var nak = Math.floor(sid / (360 / 27));
@@ -298,8 +382,11 @@
       dms: toDMS(degInSign),
       signNe: RASHI_NE[sign], signEn: RASHI_EN[sign], signLat: RASHI_LAT[sign],
       nakIndex: nak, nakNe: NAK_NE[nak], nakEn: NAK_EN[nak], pada: pada,
+      /* नवांश is wanted by name often enough to carry it here */
+      navamsa: Math.floor(sid / (30 / 9)) % 12,
       house: ((sign - lagnaSign) + 12) % 12 + 1,
-      retro: !!isRetro
+      retro: !!isRetro,
+      speed: speed || 0                       /* sidereal degrees a day */
     };
   }
 
@@ -328,12 +415,12 @@
     var idx = DASHA_ORDER.indexOf(lord);
     var cursor = new Date(start.getTime());
     var first = addYears(cursor, balance);
-    list.push({ lord: lord, nameNe: PLANET_NE[lord], nameEn: PLANET_EN[lord], start: new Date(cursor), end: first, years: balance, partial: true });
+    list.push({ lord: lord, nameNe: PLANET_NE[lord], nameEn: PLANET_EN[lord], start: new Date(cursor.getTime()), end: first, years: balance, partial: true });
     cursor = first;
     for (var k = 1; k < 9; k++) {
       var L = DASHA_ORDER[(idx + k) % 9];
       var end = addYears(cursor, DASHA_YEARS[L]);
-      list.push({ lord: L, nameNe: PLANET_NE[L], nameEn: PLANET_EN[L], start: new Date(cursor), end: end, years: DASHA_YEARS[L], partial: false });
+      list.push({ lord: L, nameNe: PLANET_NE[L], nameEn: PLANET_EN[L], start: new Date(cursor.getTime()), end: end, years: DASHA_YEARS[L], partial: false });
       cursor = end;
     }
     return { birthLord: lord, balanceYears: balance, list: list };
@@ -346,13 +433,13 @@
 
   /* ---------- Antardasha inside one mahadasha ---------- */
   function antardasha(maha) {
-    var idx = DASHA_ORDER.indexOf(maha.lord), out = [], cursor = new Date(maha.start);
+    var idx = DASHA_ORDER.indexOf(maha.lord), out = [], cursor = new Date(maha.start.getTime());
     var total = maha.end - maha.start;
     for (var k = 0; k < 9; k++) {
       var L = DASHA_ORDER[(idx + k) % 9];
       var span = total * (DASHA_YEARS[L] / 120);
       var end = new Date(cursor.getTime() + span);
-      out.push({ lord: L, nameNe: PLANET_NE[L], nameEn: PLANET_EN[L], start: new Date(cursor), end: end });
+      out.push({ lord: L, nameNe: PLANET_NE[L], nameEn: PLANET_EN[L], start: new Date(cursor.getTime()), end: end });
       cursor = end;
     }
     return out;
@@ -447,6 +534,9 @@
     panchangaFor: panchangaFor,
     METHODS: METHODS,
     resolveMethod: resolveMethod,
+    ayanamsa: ayanamsa,
+    speeds: speeds,
+    dayNumber: dayNumber,
     antardasha: antardasha,
     ashtakoot: ashtakoot,
     mangalDosha: mangalDosha,

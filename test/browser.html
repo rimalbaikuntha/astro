@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     test/browser.html — the real page, driven headlessly.
+
+     Loads index.html in an iframe, fills the birth-chart form,
+     submits it, and then inspects what the report actually
+     rendered.  Everything the modules are tested for separately
+     is assumed; what this checks is the wiring: that the form
+     reaches the engine, that each section fills, that switching
+     the varga, the dasha tab, the chart style and the language
+     all redraw without throwing, and that nothing lands on the
+     page as "undefined" or "NaN".
+
+     Run it with:
+       chrome --headless=new --disable-gpu --virtual-time-budget=20000 \
+              --dump-dom test/browser.html
+     and read the <pre id="out"> it prints.
+     ============================================================ -->
+<html lang="en">
+<head><meta charset="utf-8"><title>page test</title></head>
+<body>
+<pre id="out">running…</pre>
+<iframe id="f" src="../index.html" style="width:1200px;height:900px;border:0"></iframe>
+<script>
+var LOG = [], FAILS = 0, CHECKS = 0;
+function ok(label, cond, detail) {
+  CHECKS++; if (!cond) FAILS++;
+  LOG.push((cond ? '  ok   ' : '  FAIL ') + pad(label, 52) + (detail || ''));
+}
+function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
+function head(t) { LOG.push(''); LOG.push('--- ' + t + ' ---'); }
+function done() {
+  LOG.push('');
+  LOG.push(FAILS ? (FAILS + ' of ' + CHECKS + ' CHECKS FAILED')
+                 : ('all ' + CHECKS + ' browser checks passed'));
+  document.getElementById('out').textContent = LOG.join('\n');
+}
+
+/* any error inside the page is a failure of this test */
+var pageErrors = [];
+window.addEventListener('error', function (e) { pageErrors.push(String(e.message)); });
+
+var f = document.getElementById('f');
+f.onload = function () {
+  var w = f.contentWindow, d = f.contentDocument;
+  w.addEventListener('error', function (e) { pageErrors.push('page: ' + e.message); });
+  var realError = w.console.error;
+  w.console.error = function () {
+    pageErrors.push('console.error: ' + Array.prototype.join.call(arguments, ' '));
+    realError.apply(w.console, arguments);
+  };
+  setTimeout(function () { run(w, d); }, 600);
+};
+
+function $(d, id) { return d.getElementById(id); }
+function txt(d, id) { var e = $(d, id); return e ? (e.textContent || '') : ''; }
+function rows(d, id) { var e = $(d, id); return e ? e.querySelectorAll('tr').length : 0; }
+
+function run(w, d) {
+  try { main(w, d); } catch (e) {
+    ok('the test itself ran', false, e.message + ' @ ' + (e.stack || '').split('\n')[1]);
+    done();
+  }
+}
+
+function main(w, d) {
+  head('The page loaded with every module present');
+  ['Astro','Ephem','Surya','Graha','Varga','Ashtakavarga','Dasha',
+   'Jaimini','Bala','Chakra','Geo','Phala','Kundali','I18N','Nep'].forEach(function (k) {
+    ok(k + ' is on the page', !!w[k], w[k] ? '' : 'missing');
+  });
+
+  head('The place box starts on a sensible default');
+  var q = $(d, 'k-place-q');
+  ok('the search box exists', !!q, '');
+  ok('it opens on Kathmandu', /Kathmandu|काठमाडौं/.test(q.value), q.value);
+  ok('the chosen-place strip is filled', txt(d, 'k-place-meta').length > 10,
+     txt(d, 'k-place-meta'));
+  ok('and shows an offset of +05:45', /05:45/.test(txt(d, 'k-place-meta')),
+     txt(d, 'k-place-meta'));
+
+  head('Filling the form and submitting it');
+  $(d, 'k-name').value = 'Test Subject';
+  $(d, 'k-dob').value = '1990-05-15';
+  $(d, 'k-tob').value = '09:30';
+  $(d, 'k-method').value = 'drik';
+  $(d, 'k-method').dispatchEvent(new w.Event('change'));
+  $(d, 'k-form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
+
+  ok('the result panel is shown', !$(d, 'k-result').hidden, '');
+  ok('the header names the subject', txt(d, 'k-head').indexOf('Test Subject') >= 0,
+     txt(d, 'k-head').slice(0, 60));
+
+  head('Every section of the report filled');
+  ok('summary tiles', $(d, 'k-sum').children.length === 6, $(d, 'k-sum').children.length + '');
+  ok('D1 chart drawn', $(d, 'k-d1').innerHTML.indexOf('<svg') === 0, '');
+  ok('D9 chart drawn', $(d, 'k-d9').innerHTML.indexOf('<svg') === 0, '');
+  ok('planet table has ten rows', rows(d, 'k-planets') === 10, rows(d, 'k-planets') + '');
+  ok('varga tabs: sixteen', $(d, 'k-varga-tabs').children.length === 16,
+     $(d, 'k-varga-tabs').children.length + '');
+  ok('varga chart drawn', $(d, 'k-varga-chart').innerHTML.indexOf('<svg') === 0, '');
+  ok('varga table has ten rows', rows(d, 'k-varga-table') === 10, rows(d, 'k-varga-table') + '');
+  ok('dasha tabs: four', $(d, 'k-dasha-tabs').children.length === 4,
+     $(d, 'k-dasha-tabs').children.length + '');
+  ok('vimshottari tree has rows', rows(d, 'k-dasha') > 9, rows(d, 'k-dasha') + ' rows');
+  ok('yogini table filled', rows(d, 'k-yogini') === 24, rows(d, 'k-yogini') + '');
+  ok('chara table filled', rows(d, 'k-chara') === 12, rows(d, 'k-chara') + '');
+  ok('narayana table filled', rows(d, 'k-narayana') === 12, rows(d, 'k-narayana') + '');
+  ok('ashtakavarga has eight rows', rows(d, 'k-av') === 8, rows(d, 'k-av') + '');
+  ok('shadbala has seven rows', rows(d, 'k-shadbala') === 7, rows(d, 'k-shadbala') + '');
+  ok('bhava bala has twelve rows', rows(d, 'k-bhava-bala') === 12, rows(d, 'k-bhava-bala') + '');
+  ok('vimsopaka has seven rows', rows(d, 'k-vimsopaka') === 7, rows(d, 'k-vimsopaka') + '');
+  ok('chara karakas: eight', rows(d, 'k-karaka') === 8, rows(d, 'k-karaka') + '');
+  ok('arudha padas: twelve', rows(d, 'k-arudha') === 12, rows(d, 'k-arudha') + '');
+  ok('the reading is shown', !$(d, 'k-phala-wrap').hidden, '');
+
+  head('Nothing rendered as undefined, NaN or [object Object]');
+  var report = $(d, 'k-report').textContent;
+  ['undefined', 'NaN', '[object Object]', 'null'].forEach(function (bad) {
+    ok('no "' + bad + '" in the report', report.indexOf(bad) < 0,
+       report.indexOf(bad) < 0 ? '' : '…' + report.slice(Math.max(0, report.indexOf(bad) - 40),
+                                                         report.indexOf(bad) + 20) + '…');
+  });
+
+  head('The sarvashtakavarga totals 337, on the page');
+  var avRow = $(d, 'k-av').querySelector('tr.row-sarva');
+  var cells = avRow ? avRow.querySelectorAll('td') : [];
+  var tot = cells.length ? cells[cells.length - 1].textContent.trim() : '';
+  /* the page opens in Nepali, so the numerals are Devanagari */
+  var latin = tot.replace(/[\u0966-\u096F]/g, function (c) {
+    return String(c.charCodeAt(0) - 0x0966);
+  });
+  ok('the printed total is 337', latin === '337',
+     'printed "' + tot + '" (' + latin + ')');
+
+  head('Switching the varga redraws');
+  var before = $(d, 'k-varga-chart').innerHTML;
+  var d60 = $(d, 'k-varga-tabs').querySelector('[data-v="D60"]');
+  d60.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  /* the same button must still be the live one: the strip is not
+     rebuilt on a click, so focus survives */
+  ok('D-60 is now the chosen tab', d60.classList.contains('on'), '');
+  ok('the button was not replaced',
+     d60 === $(d, 'k-varga-tabs').querySelector('[data-v="D60"]'), '');
+  ok('only one tab is selected',
+     $(d, 'k-varga-tabs').querySelectorAll('.on').length === 1, '');
+  ok('the title says Shashtiamsa', /D-60/.test(txt(d, 'k-varga-title')), txt(d, 'k-varga-title'));
+  ok('the drawing changed', $(d, 'k-varga-chart').innerHTML !== before, '');
+  ok('still an svg', $(d, 'k-varga-chart').innerHTML.indexOf('<svg') === 0, '');
+
+  head('Switching the dasha tab');
+  var yTab = $(d, 'k-dasha-tabs').querySelector('[data-d="yogini"]');
+  var vimRowsBefore = rows(d, 'k-dasha');
+  yTab.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok('the yogini pane is shown', !$(d, 'k-pane-yogini').hidden, '');
+  ok('and the vimshottari pane is hidden', $(d, 'k-pane-vimshottari').hidden, '');
+  ok('the yogini tab is marked selected', yTab.classList.contains('on'), '');
+  ok('the button was not replaced',
+     yTab === $(d, 'k-dasha-tabs').querySelector('[data-d="yogini"]'), '');
+  ok('the vimshottari tree was not rebuilt', rows(d, 'k-dasha') === vimRowsBefore,
+     vimRowsBefore + ' -> ' + rows(d, 'k-dasha'));
+  $(d, 'k-dasha-tabs').querySelector('[data-d="vimshottari"]')
+    .dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok('and back again', !$(d, 'k-pane-vimshottari').hidden, '');
+  ok('only one dasha tab is selected',
+     $(d, 'k-dasha-tabs').querySelectorAll('.on').length === 1, '');
+
+  head('Opening the vimshottari tree');
+  var tbody = $(d, 'k-dasha');
+  var hiddenBefore = tbody.querySelectorAll('tr[hidden]').length;
+  var first = tbody.querySelector('tr.has-kids');
+  ok('the top rows have children to open', !!first, '');
+  first.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  var hiddenAfter = tbody.querySelectorAll('tr[hidden]').length;
+  ok('opening a mahadasha reveals its antardashas', hiddenAfter < hiddenBefore,
+     hiddenBefore + ' hidden -> ' + hiddenAfter);
+  first.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok('closing it hides them again',
+     tbody.querySelectorAll('tr[hidden]').length === hiddenBefore, '');
+
+  head('Switching the chart style to South Indian');
+  $(d, 'k-style').value = 'south';
+  $(d, 'k-style').dispatchEvent(new w.Event('change'));
+  ok('the D1 chart is now the south layout',
+     $(d, 'k-d1').innerHTML.indexOf('class="kundali-svg south"') >= 0, '');
+  ok('it has twelve cells',
+     ($(d, 'k-d1').innerHTML.match(/class="cell"/g) || []).length === 12, '');
+  ok('and one lagna mark',
+     ($(d, 'k-d1').innerHTML.match(/asc-mark/g) || []).length === 1, '');
+  $(d, 'k-style').value = 'north';
+  $(d, 'k-style').dispatchEvent(new w.Event('change'));
+  ok('and back to north', $(d, 'k-d1').innerHTML.indexOf('south') < 0, '');
+
+  head('Switching the ganita recasts');
+  var lagnaBefore = txt(d, 'k-sum');
+  $(d, 'k-method').value = 'surya';
+  $(d, 'k-method').dispatchEvent(new w.Event('change'));
+  ok('the report is still whole', rows(d, 'k-planets') === 10, '');
+  ok('the disclaimer changed to the surya wording',
+     /Surya Siddhanta|सूर्यसिद्धान्त/.test(txt(d, 'k-disclaimer')), '');
+  ok('shadbala still has seven rows', rows(d, 'k-shadbala') === 7, '');
+
+  head('Switching the language redraws everything');
+  w.I18N.set('en');
+  ok('the report survives', rows(d, 'k-planets') === 10, '');
+  ok('headings are in English', /Shadbala|Strength/.test($(d, 'k-report').textContent), '');
+  w.I18N.set('ne');
+  ok('and back to Nepali', rows(d, 'k-planets') === 10, '');
+  ok('Devanagari is back', /षड्बल|ग्रह/.test($(d, 'k-report').textContent), '');
+
+  head('A birth outside Nepal, with coordinates typed by hand');
+  $(d, 'k-place-edit').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  ok('the coordinate boxes opened', !$(d, 'k-coords').hidden, '');
+  $(d, 'k-lat').value = '51.5074';
+  $(d, 'k-lat').dispatchEvent(new w.Event('input', { bubbles: true }));
+  $(d, 'k-lon').value = '-0.1278';
+  $(d, 'k-lon').dispatchEvent(new w.Event('input', { bubbles: true }));
+  $(d, 'k-tz').value = '0';
+  $(d, 'k-tz').dispatchEvent(new w.Event('input', { bubbles: true }));
+  $(d, 'k-form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
+  ok('the chart recast for London', rows(d, 'k-planets') === 10, '');
+  ok('the place strip shows the typed coordinates',
+     /51\.5074/.test(txt(d, 'k-place-meta')), txt(d, 'k-place-meta'));
+  ok('no undefined crept in',
+     $(d, 'k-report').textContent.indexOf('undefined') < 0, '');
+
+  head('The local place list answers without the network');
+  var local = w.Geo.localMatches('pokh');
+  ok('"pokh" finds Pokhara', local.length > 0 && /Pokhara/.test(local[0].en),
+     local.length + ' matches');
+
+  /* the live lookup is last, because it is the only step that
+     needs the network */
+  liveSearch(w, d, function () {
+    head('No script errors anywhere in all of that');
+    ok('the page threw nothing', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '));
+    done();
+  });
+}
+
+/* Type a place that is NOT in the bundled Nepal list, and wait
+   for the gazetteer to answer.  If the network is unavailable
+   the control must still degrade to the local list rather than
+   break, so both outcomes are reported. */
+function liveSearch(w, d, next) {
+  head('Typing a foreign city reaches the gazetteer');
+  var q = $(d, 'k-place-q'), list = $(d, 'k-place-list');
+  q.focus();
+  q.value = 'Birmingham';
+  q.dispatchEvent(new w.Event('input', { bubbles: true }));
+
+  var waited = 0;
+  var timer = setInterval(function () {
+    waited += 250;
+    var items = list.querySelectorAll('li[data-i]');
+    if (items.length) {
+      clearInterval(timer);
+      ok('results came back', true, items.length + ' offered after ' + waited + 'ms');
+      ok('the first names Birmingham',
+         /Birmingham/i.test(items[0].textContent), items[0].textContent.trim());
+      ok('it carries a country',
+         (items[0].querySelector('.geo-where') || {}).textContent ?
+            true : false,
+         (items[0].querySelector('.geo-where') || {}).textContent || '');
+
+      /* pick it and check the offset resolves from its IANA zone */
+      items[0].dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true }));
+      setTimeout(function () {
+        var meta = txt(d, 'k-place-meta');
+        ok('picking it fills the place strip', meta.length > 10, meta);
+        ok('with a resolved UTC offset', /UTC[+\u2212]\d\d:\d\d/.test(meta), meta);
+        ok('the list closed', list.hidden, '');
+        $(d, 'k-form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
+        ok('a chart casts for it', rows(d, 'k-planets') === 10, '');
+        ok('with no undefined', $(d, 'k-report').textContent.indexOf('undefined') < 0, '');
+        next();
+      }, 120);
+      return;
+    }
+    if (waited >= 9000) {
+      clearInterval(timer);
+      /* no network in this environment: the requirement is that
+         it degrades, not that it succeeds */
+      var note = txt(d, 'k-place-status');
+      ok('offline, and it said so rather than breaking',
+         list.hidden || /unavailable|चलेन|No place|भेटिएन/.test(list.textContent + note),
+         'status: "' + note + '"');
+      next();
+    }
+  }, 250);
+}
+</script>
+</body>
+</html>

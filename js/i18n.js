@@ -103,7 +103,6 @@
       'k.bs': 'बि.सं.',
       'k.tob': 'जन्म समय',
       'k.place': 'जन्म स्थान',
-      'k.placeOther': 'अन्य (अक्षांश/देशान्तर हाल्नुहोस्)',
       'k.lat': 'अक्षांश (°उ.)',
       'k.lon': 'देशान्तर (°पू.)',
       'k.tz': 'समय क्षेत्र (घण्टा)',
@@ -119,7 +118,6 @@
       'k.d1': 'लग्न चक्र (D-१)', 'k.d9': 'नवांश चक्र (D-९)',
       'k.planets': 'ग्रह स्पष्ट',
       'k.dasha': 'विंशोत्तरी महादशा',
-      'k.antar': 'अन्तर्दशा',
       'k.thPlanet': 'ग्रह', 'k.thSign': 'राशि', 'k.thDeg': 'अंश', 'k.thNak': 'नक्षत्र', 'k.thPada': 'चरण', 'k.thHouse': 'भाव',
       'k.thLord': 'दशानाथ', 'k.thFrom': 'देखि', 'k.thTo': 'सम्म', 'k.thYears': 'वर्ष',
       'k.retro': 'वक्री',
@@ -133,6 +131,69 @@
       'k.forecast': 'सानो भविष्यफल',
       'k.phalaNote': 'यो विश्लेषण शास्त्रीय नियमबाट स्वचालित रूपमा बनेको हो — एउटाएउटा ग्रहलाई छुट्टै हेरेर। पूरा कुण्डलीको सामूहिक फल, दृष्टि, बलाबल र उपाय आचार्यले मात्र निर्धारण गर्न सक्नुहुन्छ।',
       'k.balance': 'जन्मकालीन दशा शेष',
+      /* ---- स्थान खोज ---- */
+      'k.placeNote': 'सहर वा गाउँको नाम लेख्नुहोस् — नेपालभित्रका स्थान तुरुन्तै देखिन्छन्; अरू देशका स्थान खोज्दा टाइप गरेका अक्षर मात्र open-meteo.com मा पठाइन्छ। नाम, मिति र समय कहीँ पठाइँदैन।',
+      'k.placeEdit': 'अक्षांश-देशान्तर सम्पादन',
+      'k.placeNone': 'कुनै स्थान भेटिएन',
+      'k.tzFrom': 'समय क्षेत्र',
+      'k.tzHistoric': 'जन्म मितिको दिन लागू रहेको समय क्षेत्र',
+      'k.tzGuessed': 'देशान्तरबाट अनुमान गरिएको',
+
+      /* ---- चक्र शैली ---- */
+      'k.style': 'चक्र शैली',
+      'k.styleNorth': 'उत्तर भारतीय',
+      'k.styleSouth': 'दक्षिण भारतीय',
+
+      /* ---- वर्ग चक्र ---- */
+      'k.varga': 'षोडश वर्ग चक्र',
+      'k.vargaSub': 'पराशरका सोह्र विभाजन। एउटा वर्ग छान्नुहोस् — प्रत्येकले जीवनको एक पक्ष हेर्छ।',
+
+      /* ---- दशा ---- */
+      'k.vimHint': 'नक्षत्रमा आधारित १२० वर्षको चक्र। महादशाभित्र अन्तर्दशा, अन्तर्दशाभित्र प्रत्यन्तर्दशा हेर्न पङ्क्तिमा थिच्नुहोस्।',
+      'k.yogHint': 'आठ योगिनीको ३६ वर्षे चक्र।',
+      'k.jaiminiNote': 'चर र नारायण दशा जैमिनि पद्धतिका हुन्। यी दुईमा गुरुपरम्परा अनुसार गणनामा भिन्नता आउँछ; यहाँ के. एन. रावले सिकाउनुभएको विधि प्रयोग गरिएको छ।',
+
+      /* ---- अष्टकवर्ग ---- */
+      'k.av': 'अष्टकवर्ग',
+      'k.avSub': 'सात ग्रहको भिन्नाष्टकवर्ग र तिनको जोड — सर्वाष्टकवर्ग। बिन्दु जति धेरै, त्यो राशि त्यति अनुकूल।',
+      'k.avSarva': 'सर्वाष्टकवर्ग',
+
+      /* ---- बल ---- */
+      'k.bala': 'षड्बल',
+      'k.balaSub': 'पराशरका छ बलका स्रोत, षष्ट्यंशमा — ६० षष्ट्यंश बराबर एक रूप। कुन ग्रह कति बलियो भन्ने क्रम नै मुख्य कुरा हो।',
+      'k.bhavaBala': 'भाव बल',
+      'k.vimsopaka': 'विंशोपक बल',
+      'k.vimsopakaSub': 'वर्ग चक्रहरूमा ग्रहको अवस्थाबाट निस्कने बल, २० मा।',
+      'k.balaStrong': 'बलियो',
+      'k.balaWeak': 'दुर्बल',
+
+      /* ---- जैमिनि ---- */
+      'k.jaimini': 'जैमिनि: चर कारक र आरूढ पद',
+      'k.karakamsa': 'कारकांश',
+      'k.karakaScheme': 'आठ कारक पद्धति (राहुसहित)',
+
+      /* ---- नयाँ तालिका शीर्षक ---- */
+      'k.thYogini': 'योगिनी',
+      'k.thRashi': 'राशि',
+      'k.thSthana': 'स्थान',
+      'k.thDig': 'दिक्',
+      'k.thKala': 'काल',
+      'k.thCheshta': 'चेष्टा',
+      'k.thNaisargika': 'नैसर्गिक',
+      'k.thDrik': 'दृक्',
+      'k.thTotal': 'जम्मा',
+      'k.thRupa': 'रूप',
+      'k.thNeed': 'आवश्यक',
+      'k.thRatio': 'अनुपात',
+      'k.thRank': 'क्रम',
+      'k.thKaraka': 'कारक',
+      'k.thSignifies': 'कारकत्व',
+      'k.thFromLagna': 'लग्नदेखि',
+      'k.thShadvarga': 'षड्वर्ग',
+      'k.thSaptavarga': 'सप्तवर्ग',
+      'k.thDasavarga': 'दशवर्ग',
+      'k.thShodasavarga': 'षोडशवर्ग',
+
       'k.disclaimer': 'यो स्वचालित निरयन गणना हो। विस्तृत फलादेश र उपायका लागि आचार्यसँग परामर्श लिनुहोस्।',
       'k.discSurya': 'यो स्वचालित गणना हो — सूर्यसिद्धान्तको परम्परागत विधिबाट, निरयन। नेपाली पात्रो यसै सिद्धान्तमा आधारित हुन्छ। विस्तृत फलादेश र उपायका लागि आचार्यसँग परामर्श लिनुहोस्।',
       'k.discDrik': 'यो स्वचालित गणना हो — दृक् सिद्धान्त (आधुनिक वेधगणित) र लाहिरी अयनांश अनुसार, निरयन। परम्परागत सूर्यसिद्धान्तसँग केही अंश फरक आउन सक्छ। विस्तृत फलादेश र उपायका लागि आचार्यसँग परामर्श लिनुहोस्।',
@@ -341,7 +402,6 @@
       'k.bs': 'BS',
       'k.tob': 'Time of birth',
       'k.place': 'Place of birth',
-      'k.placeOther': 'Other (enter coordinates)',
       'k.lat': 'Latitude (°N)',
       'k.lon': 'Longitude (°E)',
       'k.tz': 'Timezone (hours)',
@@ -357,7 +417,6 @@
       'k.d1': 'Lagna chart (D-1)', 'k.d9': 'Navamsa chart (D-9)',
       'k.planets': 'Planetary positions',
       'k.dasha': 'Vimshottari Mahadasha',
-      'k.antar': 'Antardasha',
       'k.thPlanet': 'Planet', 'k.thSign': 'Sign', 'k.thDeg': 'Degree', 'k.thNak': 'Nakshatra', 'k.thPada': 'Pada', 'k.thHouse': 'House',
       'k.thLord': 'Lord', 'k.thFrom': 'From', 'k.thTo': 'To', 'k.thYears': 'Years',
       'k.retro': 'R',
@@ -371,6 +430,69 @@
       'k.forecast': 'Short forecast',
       'k.phalaNote': 'This reading is assembled automatically from the classical rules, graha by graha. How the chart works as a whole — aspects, relative strength and the remedies that follow — is for the astrologer to judge.',
       'k.balance': 'Dasha balance at birth',
+      /* ---- place search ---- */
+      'k.placeNote': 'Type a town or village. Places inside Nepal answer instantly, from the list already on this page; anywhere else is looked up at open-meteo.com, which receives only the letters you type. Your name, date and time of birth are never sent anywhere.',
+      'k.placeEdit': 'Edit coordinates',
+      'k.placeNone': 'No place found',
+      'k.tzFrom': 'Time zone',
+      'k.tzHistoric': 'the offset in force on the date of birth',
+      'k.tzGuessed': 'estimated from the longitude',
+
+      /* ---- chart style ---- */
+      'k.style': 'Chart style',
+      'k.styleNorth': 'North Indian',
+      'k.styleSouth': 'South Indian',
+
+      /* ---- divisional charts ---- */
+      'k.varga': 'The sixteen divisional charts',
+      'k.vargaSub': 'Parashara\u2019s shodasavarga. Pick one \u2014 each division is read for a different part of life.',
+
+      /* ---- dashas ---- */
+      'k.vimHint': 'The 120-year cycle counted from the Moon\u2019s nakshatra. Tap a row to open its antardashas, and those to open the pratyantardashas.',
+      'k.yogHint': 'The eight yoginis, a wheel of thirty-six years.',
+      'k.jaiminiNote': 'Chara and Narayana are Jaimini dashas. The schools differ on how they are counted; the reckoning used here is the one taught by K. N. Rao.',
+
+      /* ---- ashtakavarga ---- */
+      'k.av': 'Ashtakavarga',
+      'k.avSub': 'The bindu each of the seven grahas gives to each sign, and the seven added together as the Sarvashtakavarga. The more bindu a sign holds, the better it carries a transit.',
+      'k.avSarva': 'Sarva',
+
+      /* ---- strength ---- */
+      'k.bala': 'Shadbala',
+      'k.balaSub': 'Parashara\u2019s six sources of strength, in shashtiamsa \u2014 sixty of them make one rupa. The ranking is what to read: the absolute totals differ between one implementation and another.',
+      'k.bhavaBala': 'Bhava bala',
+      'k.vimsopaka': 'Vimsopaka bala',
+      'k.vimsopakaSub': 'Strength drawn from the divisional charts, out of twenty.',
+      'k.balaStrong': 'strong',
+      'k.balaWeak': 'weak',
+
+      /* ---- Jaimini ---- */
+      'k.jaimini': 'Jaimini: chara karakas and arudha padas',
+      'k.karakamsa': 'Karakamsa',
+      'k.karakaScheme': 'the eight-karaka scheme, Rahu included',
+
+      /* ---- new table headings ---- */
+      'k.thYogini': 'Yogini',
+      'k.thRashi': 'Sign',
+      'k.thSthana': 'Sthana',
+      'k.thDig': 'Dig',
+      'k.thKala': 'Kala',
+      'k.thCheshta': 'Cheshta',
+      'k.thNaisargika': 'Naisargika',
+      'k.thDrik': 'Drik',
+      'k.thTotal': 'Total',
+      'k.thRupa': 'Rupa',
+      'k.thNeed': 'Needs',
+      'k.thRatio': 'Ratio',
+      'k.thRank': 'Rank',
+      'k.thKaraka': 'Karaka',
+      'k.thSignifies': 'Signifies',
+      'k.thFromLagna': 'From lagna',
+      'k.thShadvarga': 'Shadvarga',
+      'k.thSaptavarga': 'Saptavarga',
+      'k.thDasavarga': 'Dasavarga',
+      'k.thShodasavarga': 'Shodasavarga',
+
       'k.disclaimer': 'This is an automatic sidereal (nirayana) calculation. For a full reading and remedies, consult the astrologer.',
       'k.discSurya': 'This is an automatic calculation, cast by the traditional method of the Surya Siddhanta — the siddhanta the Nepali patro itself follows — and sidereal (nirayana). For a full reading and remedies, consult the astrologer.',
       'k.discDrik': 'This is an automatic calculation, cast by Drik Siddhanta — modern observational astronomy with the Lahiri ayanamsa — and sidereal (nirayana). It can differ from the traditional Surya Siddhanta by a degree or so. For a full reading and remedies, consult the astrologer.',

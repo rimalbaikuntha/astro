@@ -238,10 +238,25 @@
               </div>
             </div>
             <div class="field">
-              <label for="k-place" data-i18n="k.place">जन्म स्थान</label>
-              <select id="k-place"></select>
+              <label for="k-place-q" data-i18n="k.place">जन्म स्थान</label>
+              <div class="geo-combo">
+                <input type="text" id="k-place-q" autocomplete="off" spellcheck="false"
+                       role="combobox" aria-expanded="false" aria-autocomplete="list"
+                       aria-controls="k-place-list" aria-describedby="k-place-note">
+                <ul class="geo-list" id="k-place-list" role="listbox" hidden
+                    aria-label="Matching places"></ul>
+              </div>
+              <span class="hint" id="k-place-status" role="status" aria-live="polite"></span>
               <span class="hint" id="k-date-echo"></span>
             </div>
+          </div>
+
+          <p class="hint geo-note" id="k-place-note" data-i18n="k.placeNote"></p>
+
+          <div class="geo-chosen" id="k-place-chosen" hidden>
+            <span class="geo-chosen-name" id="k-place-name"></span>
+            <span class="geo-chosen-meta" id="k-place-meta"></span>
+            <button type="button" class="btn-link" id="k-place-edit" data-i18n="k.placeEdit">सम्पादन</button>
           </div>
 
           <div class="grid-3" id="k-coords" hidden style="margin-top:15px">
@@ -267,8 +282,15 @@
                 <option value="drik" data-i18n="k.mDrik">दृक् सिद्धान्त (आधुनिक)</option>
               </select>
             </div>
-            <p class="hint" id="k-method-hint" style="align-self:end; margin:0 0 9px"></p>
+            <div class="field">
+              <label for="k-style" data-i18n="k.style">चक्र शैली</label>
+              <select id="k-style">
+                <option value="north" data-i18n="k.styleNorth">उत्तर भारतीय</option>
+                <option value="south" data-i18n="k.styleSouth">दक्षिण भारतीय</option>
+              </select>
+            </div>
           </div>
+          <p class="hint" id="k-method-hint" style="margin:8px 0 0"></p>
 
           <div class="pane-actions">
             <button type="button" class="btn btn-ghost" id="k-clear" data-i18n="k.clear">खाली गर्नुहोस्</button>
@@ -289,6 +311,30 @@
             <div class="chart-card"><h4 data-i18n="k.d9">नवांश चक्र (D-९)</h4><div id="k-d9"></div></div>
           </div>
 
+          <!-- ---------- the sixteen divisional charts ---------- -->
+          <h4 class="sub-head" data-i18n="k.varga">षोडश वर्ग चक्र</h4>
+          <p class="hint" data-i18n="k.vargaSub"></p>
+          <div class="varga-tabs no-print" id="k-varga-tabs" role="tablist"></div>
+          <div class="varga-view">
+            <div class="chart-card">
+              <h5 class="varga-title" id="k-varga-title"></h5>
+              <div id="k-varga-chart"></div>
+              <p class="hint varga-for" id="k-varga-for"></p>
+            </div>
+            <div class="varga-side">
+              <div class="table-scroll">
+                <table class="data compact">
+                  <thead><tr>
+                    <th data-i18n="k.thPlanet">ग्रह</th>
+                    <th data-i18n="k.thSign">राशि</th>
+                    <th data-i18n="k.thHouse">भाव</th>
+                  </tr></thead>
+                  <tbody id="k-varga-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <h4 class="sub-head" data-i18n="k.planets">ग्रह स्पष्ट</h4>
           <div class="table-scroll">
             <table class="data">
@@ -301,26 +347,153 @@
             </table>
           </div>
 
-          <h4 class="sub-head" data-i18n="k.dasha">विंशोत्तरी महादशा</h4>
+          <!-- ---------- dashas: four systems ---------- -->
+          <h4 class="sub-head" data-i18n="k.dasha">दशा</h4>
           <p class="hint" id="k-balance"></p>
-          <div class="table-scroll" style="margin-top:8px">
-            <table class="data">
-              <thead><tr>
-                <th data-i18n="k.thLord">दशानाथ</th><th data-i18n="k.thFrom">देखि</th>
-                <th data-i18n="k.thTo">सम्म</th><th data-i18n="k.thYears">वर्ष</th>
-              </tr></thead>
-              <tbody id="k-dasha"></tbody>
+
+          <div class="dasha-tabs no-print" id="k-dasha-tabs" role="tablist"></div>
+
+          <!-- विंशोत्तरी, three levels, as an expanding tree -->
+          <div class="dasha-pane" id="k-pane-vimshottari">
+            <p class="hint" data-i18n="k.vimHint"></p>
+            <div class="table-scroll" style="margin-top:8px">
+              <table class="data">
+                <thead><tr>
+                  <th data-i18n="k.thLord">दशानाथ</th><th data-i18n="k.thFrom">देखि</th>
+                  <th data-i18n="k.thTo">सम्म</th><th data-i18n="k.thYears">वर्ष</th>
+                </tr></thead>
+                <tbody id="k-dasha"></tbody>
+              </table>
+            </div>
+            <p class="hint" id="k-dasha-now"></p>
+          </div>
+
+          <!-- योगिनी -->
+          <div class="dasha-pane" id="k-pane-yogini" hidden>
+            <p class="hint" data-i18n="k.yogHint"></p>
+            <div class="table-scroll" style="margin-top:8px">
+              <table class="data">
+                <thead><tr>
+                  <th data-i18n="k.thYogini">योगिनी</th><th data-i18n="k.thLord">स्वामी</th>
+                  <th data-i18n="k.thFrom">देखि</th><th data-i18n="k.thTo">सम्म</th>
+                  <th data-i18n="k.thYears">वर्ष</th>
+                </tr></thead>
+                <tbody id="k-yogini"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- चर -->
+          <div class="dasha-pane" id="k-pane-chara" hidden>
+            <p class="hint" id="k-chara-hint"></p>
+            <div class="table-scroll" style="margin-top:8px">
+              <table class="data">
+                <thead><tr>
+                  <th data-i18n="k.thRashi">राशि</th><th data-i18n="k.thLord">स्वामी</th>
+                  <th data-i18n="k.thFrom">देखि</th><th data-i18n="k.thTo">सम्म</th>
+                  <th data-i18n="k.thYears">वर्ष</th>
+                </tr></thead>
+                <tbody id="k-chara"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- नारायण -->
+          <div class="dasha-pane" id="k-pane-narayana" hidden>
+            <p class="hint" id="k-narayana-hint"></p>
+            <div class="table-scroll" style="margin-top:8px">
+              <table class="data">
+                <thead><tr>
+                  <th data-i18n="k.thRashi">राशि</th><th data-i18n="k.thLord">स्वामी</th>
+                  <th data-i18n="k.thFrom">देखि</th><th data-i18n="k.thTo">सम्म</th>
+                  <th data-i18n="k.thYears">वर्ष</th>
+                </tr></thead>
+                <tbody id="k-narayana"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="hint jaimini-note" data-i18n="k.jaiminiNote"></p>
+
+          <!-- ---------- अष्टकवर्ग ---------- -->
+          <h4 class="sub-head" data-i18n="k.av">अष्टकवर्ग</h4>
+          <p class="hint" data-i18n="k.avSub"></p>
+          <div class="table-scroll" style="margin-top:10px">
+            <table class="data av-table">
+              <thead><tr id="k-av-head"></tr></thead>
+              <tbody id="k-av"></tbody>
             </table>
           </div>
 
-          <div id="k-antar-wrap" hidden>
-            <h4 class="sub-head" id="k-antar-title">अन्तर्दशा</h4>
+          <!-- ---------- षड्बल ---------- -->
+          <h4 class="sub-head" data-i18n="k.bala">षड्बल</h4>
+          <p class="hint" data-i18n="k.balaSub"></p>
+          <div class="table-scroll" style="margin-top:10px">
+            <table class="data">
+              <thead><tr>
+                <th data-i18n="k.thPlanet">ग्रह</th>
+                <th data-i18n="k.thSthana">स्थान</th><th data-i18n="k.thDig">दिक्</th>
+                <th data-i18n="k.thKala">काल</th><th data-i18n="k.thCheshta">चेष्टा</th>
+                <th data-i18n="k.thNaisargika">नैसर्गिक</th><th data-i18n="k.thDrik">दृक्</th>
+                <th data-i18n="k.thTotal">जम्मा</th><th data-i18n="k.thRupa">रूप</th>
+                <th data-i18n="k.thNeed">आवश्यक</th><th data-i18n="k.thRatio">अनुपात</th>
+              </tr></thead>
+              <tbody id="k-shadbala"></tbody>
+            </table>
+          </div>
+          <p class="hint" id="k-bala-rank"></p>
+
+          <!-- ---------- भाव बल ---------- -->
+          <h4 class="sub-head" data-i18n="k.bhavaBala">भाव बल</h4>
+          <div class="table-scroll" style="margin-top:10px">
+            <table class="data">
+              <thead><tr>
+                <th data-i18n="k.thHouse">भाव</th><th data-i18n="k.thSign">राशि</th>
+                <th data-i18n="k.thLord">स्वामी</th><th data-i18n="k.thTotal">जम्मा</th>
+                <th data-i18n="k.thRupa">रूप</th><th data-i18n="k.thRank">क्रम</th>
+              </tr></thead>
+              <tbody id="k-bhava-bala"></tbody>
+            </table>
+          </div>
+
+          <!-- ---------- विंशोपक बल ---------- -->
+          <h4 class="sub-head" data-i18n="k.vimsopaka">विंशोपक बल</h4>
+          <p class="hint" data-i18n="k.vimsopakaSub"></p>
+          <div class="table-scroll" style="margin-top:10px">
+            <table class="data">
+              <thead><tr>
+                <th data-i18n="k.thPlanet">ग्रह</th>
+                <th data-i18n="k.thShadvarga">षड्वर्ग</th>
+                <th data-i18n="k.thSaptavarga">सप्तवर्ग</th>
+                <th data-i18n="k.thDasavarga">दशवर्ग</th>
+                <th data-i18n="k.thShodasavarga">षोडशवर्ग</th>
+              </tr></thead>
+              <tbody id="k-vimsopaka"></tbody>
+            </table>
+          </div>
+
+          <!-- ---------- जैमिनि ---------- -->
+          <h4 class="sub-head" data-i18n="k.jaimini">जैमिनि: चर कारक र आरूढ पद</h4>
+          <p class="hint" id="k-karakamsa"></p>
+          <div class="jaimini-pair">
             <div class="table-scroll">
-              <table class="data">
+              <table class="data compact">
                 <thead><tr>
-                  <th data-i18n="k.thLord">दशानाथ</th><th data-i18n="k.thFrom">देखि</th><th data-i18n="k.thTo">सम्म</th>
+                  <th data-i18n="k.thKaraka">कारक</th><th data-i18n="k.thPlanet">ग्रह</th>
+                  <th data-i18n="k.thSign">राशि</th><th data-i18n="k.thDeg">अंश</th>
+                  <th data-i18n="k.thSignifies">कारकत्व</th>
                 </tr></thead>
-                <tbody id="k-antar"></tbody>
+                <tbody id="k-karaka"></tbody>
+              </table>
+            </div>
+            <div class="table-scroll">
+              <table class="data compact">
+                <thead><tr>
+                  <th data-i18n="k.thPada">पद</th><th data-i18n="k.thSign">राशि</th>
+                  <th data-i18n="k.thFromLagna">लग्नदेखि</th>
+                  <th data-i18n="k.thSignifies">कारकत्व</th>
+                </tr></thead>
+                <tbody id="k-arudha"></tbody>
               </table>
             </div>
           </div>
@@ -667,8 +840,19 @@
 <script src="js/config.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/nepali.js"></script>
+<!-- ganita: ephem and surya feed astro; graha holds the classical
+     constants the judging layers share, so it comes before them -->
+<script src="js/ephem.js"></script>
 <script src="js/surya.js"></script>
 <script src="js/astro.js"></script>
+<script src="js/graha.js"></script>
+<script src="js/varga.js"></script>
+<script src="js/ashtakavarga.js"></script>
+<script src="js/dasha.js"></script>
+<script src="js/jaimini.js"></script>
+<script src="js/bala.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/chakra.js"></script>
 <script src="js/phala.js"></script>
 <script src="js/rashifal-text.js"></script>
 <script src="js/rashifal.js"></script>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!-- Checks the README's claim that dropping the js/geo.js script
+     tag leaves the rest of the page working: the box stops
+     searching, Kathmandu stands as the default, and coordinates
+     can still be typed.
+
+     It needs test/nogeo.html, which is index.html with that one
+     tag removed and its paths pointed one level up.  That file is
+     not kept in the repository, because a stale copy of
+     index.html would quietly drift out of step with the real one.
+     Regenerate it first, from the project root:
+
+       sed 's|<script src="js/geo.js"></script>||' index.html \
+         | sed 's|href="css/|href="../css/|; s|src="js/|src="../js/|g;
+                s|src="assets/|src="../assets/|g;
+                s|href="assets/|href="../assets/|g' > test/nogeo.html
+  -->
+<html lang="en"><head><meta charset="utf-8"><title>no-geo probe</title></head>
+<body><pre id="out">running…</pre>
+<iframe id="f" src="nogeo.html" style="width:1100px;height:800px;border:0"></iframe>
+<script>
+var LOG=[],F=0,C=0,errs=[];
+function ok(l,c,d){C++;if(!c)F++;LOG.push((c?'  ok   ':'  FAIL ')+pad(l,48)+(d||''));}
+function pad(s,n){s=String(s);while(s.length<n)s+=' ';return s;}
+document.getElementById('f').onload=function(){
+  var w=this.contentWindow,d=this.contentDocument;
+  w.addEventListener('error',function(e){errs.push(e.message);});
+  setTimeout(function(){
+    ok('geo.js is genuinely absent', !w.Geo, w.Geo?'still present':'');
+    ok('the rest of the engine loaded', !!w.Astro && !!w.Bala && !!w.Kundali, '');
+    ok('the place box still shows a default',
+       /Kathmandu|काठमाडौं/.test(d.getElementById('k-place-q').value),
+       d.getElementById('k-place-q').value);
+    ok('the place strip still renders an offset',
+       /05:45/.test(d.getElementById('k-place-meta').textContent),
+       d.getElementById('k-place-meta').textContent);
+    ok('the coordinate fields opened for editing',
+       !d.getElementById('k-coords').hidden, '');
+    /* typing a place name must not reach the network or throw */
+    var q=d.getElementById('k-place-q');
+    q.value='Birmingham'; q.dispatchEvent(new w.Event('input',{bubbles:true}));
+    ok('typing does nothing rather than breaking',
+       d.getElementById('k-place-list').hidden, '');
+    /* a chart must still cast */
+    d.getElementById('k-dob').value='1990-05-15';
+    d.getElementById('k-tob').value='09:30';
+    d.getElementById('k-form').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+    ok('a chart still casts', d.getElementById('k-planets').querySelectorAll('tr').length===10,'');
+    ok('shadbala still fills', d.getElementById('k-shadbala').querySelectorAll('tr').length===7,'');
+    ok('nothing reads undefined',
+       d.getElementById('k-report').textContent.indexOf('undefined')<0,'');
+    /* hand-typed coordinates still work */
+    d.getElementById('k-lat').value='51.5074';
+    d.getElementById('k-lat').dispatchEvent(new w.Event('input',{bubbles:true}));
+    d.getElementById('k-lon').value='-0.1278';
+    d.getElementById('k-lon').dispatchEvent(new w.Event('input',{bubbles:true}));
+    d.getElementById('k-tz').value='0';
+    d.getElementById('k-tz').dispatchEvent(new w.Event('input',{bubbles:true}));
+    ok('hand-typed coordinates are accepted',
+       /51\.5074/.test(d.getElementById('k-place-meta').textContent),
+       d.getElementById('k-place-meta').textContent);
+    d.getElementById('k-form').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));
+    ok('and recast the chart',
+       d.getElementById('k-planets').querySelectorAll('tr').length===10,'');
+    ok('no script errors at all', errs.length===0, errs.slice(0,2).join(' | '));
+    LOG.push(''); LOG.push(F?(F+' of '+C+' FAILED'):('all '+C+' no-geo checks passed'));
+    document.getElementById('out').textContent=LOG.join('\n');
+  },700);
+};
+</script></body></html>

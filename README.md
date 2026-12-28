@@ -1,8 +1,12 @@
 # ज्योतिष देव प्रसाद घिमिरे — वेबसाइट
 
-A bilingual (नेपाली / English) website for a Vedic astrology practice: profile, services
+A bilingual (नेपाली / English) website for a Vedic astrology practice: profile, services,
 online booking with QR payment, a free birth-chart generator with PDF export,
 a customer-management page, and a visit counter.
+
+The chart tool casts a full report — the sixteen divisional charts, four dasha systems,
+ashtakavarga, shadbala and the Jaimini karakas and arudhas — in either the North Indian or
+the South Indian style, from a birth place found by typing its name.
 
 Static files only — no build step, no framework, no server required. Open `index.html`
 in a browser, or drop the folder on any host.
@@ -19,17 +23,27 @@ css/style.css     All styling, light + dark themes, print styles
 js/config.js      >>> EDIT THIS FIRST <<< name, contact, payment IDs, services
 js/i18n.js        Every visible string, in Nepali and English
 js/nepali.js      Bikram Sambat <-> AD conversion, Devanagari numerals, birth-place list
+js/ephem.js       Sun and Moon to the arcsecond (Meeus ch. 25, 47), nutation, ΔT
 js/surya.js       Surya Siddhanta planetary mathematics (traditional, निरयन)
 js/astro.js       Chart assembly: ascendant, houses, navamsa, panchanga, Vimshottari dasha
+js/graha.js       The classical constants — rulership, उच्च/नीच, मैत्री, अस्त, दिक्बल
+js/varga.js       The sixteen divisional charts, D-1 to D-60
+js/ashtakavarga.js भिन्नाष्टकवर्ग and सर्वाष्टकवर्ग
+js/dasha.js       विंशोत्तरी (three levels), योगिनी, चर, नारायण
+js/jaimini.js     चर कारक, आरूढ पद, कारकांश
+js/bala.js        षड्बल, भाव बल, विंशोपक बल
+js/geo.js         Birth-place search, and the UTC offset for the birth date
+js/chakra.js      Chart drawing, North Indian and South Indian
 js/rashifal.js    आजको राशिफल: Nepal-day clock, गोचर scoring, no-repeat wording
 js/rashifal-text.js
                   Every sentence the राशिफल can use, नेपाली and English
 js/store.js       localStorage layer (bookings, settings, visits) + shared helpers
-js/kundali.js     Birth-chart form, D1/D9 chart drawing, tables, PDF export
+js/kundali.js     Birth-chart form, the report it builds, PDF export
 js/booking.js     Four-step booking flow and QR payment panel
 js/admin.js       Admin dashboard: bookings, customers, settings, backup
 js/main.js        Theme, language, navigation, services, live panchanga, counter
 assets/           Photographs (astrologer.jpg, consultation.jpg) and the ॐ tab icons
+test/             Checks. Not served; see "Running the checks" below.
 ```
 
 ---
@@ -130,6 +144,161 @@ computation instead (Paul Schlyter's elements with the Lahiri ayanamsa, still in
 The lagna is the one thing not taken from the siddhanta: it is computed with the modern
 spherical formula and then placed in the Surya Siddhanta's frame using the offset between
 the two Suns, so that the Sun's house placement stays exactly as the siddhanta puts it.
+
+#### The Moon, and why it alone was rewritten
+
+In the `drik` path the Sun and the Moon no longer come from two-body elements. They come
+from the standard truncated series in `js/ephem.js` — Meeus ch. 47 for the Moon (the
+ELP-2000/82 truncation, 60 terms in longitude and distance, 60 in latitude) and ch. 25 for
+the Sun. The planets stay on Schlyter's elements, which hold a couple of arcminutes.
+
+The Moon got the better treatment because it is the one body whose error compounds. It
+fixes the राशि, the नक्षत्र and the पाद, and through *how far it has gone* into its
+नक्षत्र it fixes the balance of the first महादशा — which sets every dasha date in the
+report, decades out. A few arcminutes there is months of drift in a dasha. The planets, by
+contrast, are read only to the sign and the nakshatra, the finer of which is 13°20′ wide.
+
+The series reproduce Meeus's own worked examples to the last digit he prints:
+
+| Check | Result |
+|---|---|
+| Moon, 1992 Apr 12.0 TD (ex. 47.a) | λ and β exact to 0.00″; distance within 0.02 km |
+| Sun, 1992 Oct 13.0 TD (ex. 25.a) | λ within 0.03″, R within 2×10⁻⁶ AU |
+| Nutation, 1987 Apr 10.0 TD (ex. 22.a) | Δψ within 0.08″, Δε within 0.03″ |
+
+And, as a check that leans on no textbook at all, the instant of new moon is solved for and
+compared with the published times of four eclipses — 1995, 1999, 2017 and 2024. All four
+land **within about a minute**, which is the resolution the times are published at.
+
+Two smaller corrections came with it. The ayanamsa is now carried by the IAU precession
+polynomial rather than a linear fit (23°51′10.6″ at J2000.0, matching Lahiri's published
+value to half an arcsecond, and 2026 to a quarter of one). And ΔT — the gap between civil
+time and the dynamical time the series want — is taken from the measured record where
+measurements exist, because the Espenak–Meeus polynomial for 2005 onwards was fitted
+before the Earth's rotation sped up and by 2026 runs about six seconds long.
+
+### The birth place, and the thing that actually ruins charts (`js/geo.js`)
+
+Type a town into the box and pick it from the list. Two sources answer at once:
+
+- **The 123 places already in `nepali.js`** answer instantly, from memory, with no network.
+  For a chart cast in Nepal that is the whole of it, and the box works offline.
+- **Everywhere else** is looked up at Open-Meteo's geocoding API, which serves the GeoNames
+  gazetteer, needs no key, sets `Access-Control-Allow-Origin: *`, and is meant for exactly
+  this kind of as-you-type search. (Nominatim, the obvious alternative, forbids autocomplete
+  in its usage policy.)
+
+**What leaves the browser is the letters typed in the box, and nothing else.** No name, no
+date, no time of birth. The chart itself is computed on the device, as it always was. The
+note under the field says so on the page, in both languages.
+
+The reason this feature is worth more than it looks is not the coordinates. A degree of
+longitude moves the लग्न by four minutes of time; an hour of clock error moves it by
+**fifteen degrees** — half a sign, often a different lagna altogether. So what matters is
+the offset from UTC *on the day of the birth*, with whatever daylight saving and whatever
+historical shift was in force then. The gazetteer returns an IANA zone name, the browser
+already carries the whole tz database, and `geo.js` asks it for the offset at the birth
+instant rather than assuming today's.
+
+That is not a hypothetical. **Nepal kept +5:30 until 1986 and +5:45 since.** India ran
++6:30 through the war years. A birth in Birmingham in May is +1, not 0. Every one of those
+is checked in `test/t-geo.js`, and the live path is checked in the browser.
+
+Three things follow, and they are honest limits:
+
+- Pre-1970 zone history is in the tz database but some browsers trim it. Where the lookup
+  cannot answer, the field falls back to the longitude and says so on screen
+  (*estimated from the longitude*) rather than quietly inventing an offset.
+- The offset is resolved again when the chart is cast, because the date may have changed
+  since the place was picked.
+- **Coordinates and offset can always be typed by hand** — *Edit coordinates* — and anything
+  typed there overrides the gazetteer.
+
+### What the report contains
+
+Everything below is computed in the browser, for both ganitas, and redraws when the
+language, the chart style or the ganita is switched.
+
+| Section | What it is |
+|---|---|
+| लग्न and नवांश charts | D-1 and D-9, in **North Indian or South Indian** style |
+| षोडश वर्ग | All sixteen divisional charts, D-1 to D-60, each by its own BPHS rule |
+| ग्रह स्पष्ट | Sign, degree, nakshatra, pada, house, retrogression |
+| विंशोत्तरी | महा → अन्तर् → प्रत्यन्तर्, as a tree that opens |
+| योगिनी | The eight yoginis, three 36-year cycles |
+| चर, नारायण | Jaimini's two राशि dashas |
+| अष्टकवर्ग | भिन्नाष्टकवर्ग for the seven, and the सर्वाष्टकवर्ग |
+| षड्बल | The six sources, with the minimum each graha must clear |
+| भाव बल | The twelve houses, ranked |
+| विंशोपक बल | Across षड्वर्ग, सप्तवर्ग, दशवर्ग and षोडशवर्ग |
+| जैमिनि | चर कारक, कारकांश, and the twelve आरूढ पद |
+| ग्रहफल | The reading in words, as before |
+
+Four notes on what these mean, which the page also carries where a reader will see them:
+
+**The Jaimini dashas are one school's.** चर and नारायण are not a single method but a family
+of them: the sutras are terse and the schools differ on the direction of counting, on the
+two signs that have two lords apiece, and on the exaltation correction. The reckoning here
+is the one taught by K. N. Rao, which is what most Indian and Nepali software follows. The
+page names the school rather than leaving a reader to guess.
+
+**The चर कारक use the eight-karaka scheme**, राहु included and counted backwards through
+its sign. Jaimini's own sutras can be read for seven, without राहु, and some teachers do.
+
+**Shadbala's absolute totals are implementation-dependent** and differ between one program
+and another; several of the sub-balas are specified loosely enough in BPHS that any two
+authors differ. The *ranking* is what to read, and that is stable. Two places where a
+choice had to be made are marked in `js/bala.js`: चेष्टा बल is derived from the planet's
+actual motion against its mean motion rather than from a शीघ्रोच्च the modern elements do
+not supply, and होरा बल takes sunrise at six o'clock, which is within about an hour
+anywhere in Nepal in any season and can move that one component by at most one hora.
+
+**The chart stays whole-sign.** राशि = भाव, as the Parashari tradition and every Nepali
+patro draw it. Equal भाव मध्य from the लग्न degree are computed, but only so that भाव बल
+has a midpoint to measure from; no placement in the report depends on them.
+
+### Running the checks
+
+The engine is covered by 325 assertions, and the assembled page by 86 more driven through a
+real browser. Neither needs Node, npm or any install.
+
+```
+cscript //Nologo //E:JScript test\run.js test/t-ephem.js test/t-astro.js ^
+    test/t-varga.js test/t-ashtakavarga.js test/t-dasha.js test/t-bala.js ^
+    test/t-bala-spread.js test/t-chakra.js test/t-geo.js test/t-phala.js ^
+    test/t-page.js
+```
+
+`test/run.js` runs the site's own `.js` files through the JScript host that ships with
+Windows, shimming the few ES5 array methods it lacks. The site is written to ES5 anyway, so
+the files under test are the files that are served — not a port of them.
+
+For the page itself, which needs a DOM:
+
+```
+chrome --headless=new --disable-gpu --allow-file-access-from-files ^
+       --virtual-time-budget=40000 --dump-dom test/browser.html
+```
+
+That loads the real `index.html` in an iframe, fills the form, submits it, and then checks
+that every section filled, that switching the varga, the dasha tab, the chart style and the
+language all redraw without throwing, that nothing reached the page as `undefined` or
+`NaN`, and that the live place lookup resolves a historical UTC offset. The last few checks
+need the network; without it they assert instead that the control degrades to the Nepal
+list and says so.
+
+A third, smaller probe backs the claim made further down that `js/geo.js` can simply be
+deleted. It needs a copy of `index.html` with that one script tag removed, which is **not**
+kept in the repository — a stale duplicate would drift out of step with the real page — so
+regenerate it first. The exact `sed` to do that sits in the comment at the top of
+`test/nogeo-probe.html`; then point the same headless browser at that file, and delete
+`test/nogeo.html` afterwards.
+
+A few of the assertions are worth knowing about, because they catch a whole class of error
+in one line. Each of the seven भिन्नाष्टकवर्ग tables holds a fixed number of बिन्दु
+regardless of the chart — 48, 49, 39, 54, 56, 52, 39 — and the सर्वाष्टकवर्ग therefore
+totals exactly **337**. A single mistyped row in those tables moves that number. It is
+checked in the engine and again on the rendered page.
 
 ### Daily rashifal (`js/rashifal.js`, `js/rashifal-text.js`)
 
@@ -265,6 +434,14 @@ functions, kept separate for exactly this reason.
 rules to the day's chart and says so under the section. It is general guidance for twelve
 groups of people; it is not a reading of anybody's own कुण्डली, and the page points the
 visitor at a consultation for that.
+
+**The place search reaches one outside service.** Typing a place name sends those letters —
+and only those letters — to `geocoding-api.open-meteo.com`. Nothing else about the visitor
+goes with it: no name, no date, no time of birth, no chart. Places inside Nepal are answered
+from the list built into the page and never reach the network. If you would rather the site
+touched nothing outside itself, delete the `<script src="js/geo.js">` line from
+`index.html`; the box then falls back to the 123 Nepali places and to hand-typed
+coordinates, and everything else on the page is unaffected.
 
 **Payments are not verified.** The visitor types a transaction code; nobody checks it.
 Confirm each payment in your own eSewa or Khalti app before treating a booking as paid,

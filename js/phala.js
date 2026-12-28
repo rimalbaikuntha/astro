@@ -21,40 +21,18 @@
 (function (global) {
   'use strict';
 
-  /* ---------- rulership ---------- */
-  var LORD = ['Mars','Venus','Mercury','Moon','Sun','Mercury',
-              'Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
-
-  var OWN = { Sun:[4], Moon:[3], Mars:[0,7], Mercury:[2,5],
-              Jupiter:[8,11], Venus:[1,6], Saturn:[9,10] };
-
-  /* उच्च — the sign of exaltation; नीच is the seventh from it */
-  var EXALT = { Sun:0, Moon:1, Mars:9, Mercury:5, Jupiter:3, Venus:11, Saturn:6 };
-
-  /* नैसर्गिक मैत्री — natural friendship (BPHS III.55-57) */
-  var FRIEND = {
-    Sun:     ['Moon','Mars','Jupiter'],
-    Moon:    ['Sun','Mercury'],
-    Mars:    ['Sun','Moon','Jupiter'],
-    Mercury: ['Sun','Venus'],
-    Jupiter: ['Sun','Moon','Mars'],
-    Venus:   ['Mercury','Saturn'],
-    Saturn:  ['Mercury','Venus']
-  };
-  var ENEMY = {
-    Sun:     ['Venus','Saturn'],
-    Moon:    [],
-    Mars:    ['Mercury'],
-    Mercury: ['Moon'],
-    Jupiter: ['Mercury','Venus'],
-    Venus:   ['Sun','Moon'],
-    Saturn:  ['Sun','Moon','Mars']
-  };
-
-  var MALEFIC = { Sun:1, Mars:1, Saturn:1, Rahu:1, Ketu:1 };
-
-  /* अस्त — the arc within which the Sun burns a planet up */
-  var COMBUST = { Mercury:12, Venus:10, Mars:17, Jupiter:11, Saturn:15 };
+  /* ---------- the classical constants ----------
+     Rulership, dignity, friendship and the अस्त arcs all live in
+     graha.js now, so that this file, bala.js and jaimini.js
+     cannot drift apart on what a graha's friends are.          */
+  var G       = global.Graha;
+  var LORD    = G.LORD;
+  var OWN     = G.OWN;
+  var EXALT   = G.EXALT;
+  var FRIEND  = G.FRIEND;
+  var ENEMY   = G.ENEMY;
+  var MALEFIC = G.MALEFIC;
+  var COMBUST = G.COMBUST;
 
   var ORD_NE = ['प्रथम','द्वितीय','तृतीय','चतुर्थ','पञ्चम','षष्ठ',
                 'सप्तम','अष्टम','नवम','दशम','एकादश','द्वादश'];
