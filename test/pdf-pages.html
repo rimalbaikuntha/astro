@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- Renders chosen pages of the real export to PNG so a person
+     can look at them.  Page counts and gap arithmetic can all be
+     right while the picture is still wrong, and nothing but an
+     eye settles that.
+
+       chrome --headless=new --disable-gpu --allow-file-access-from-files ^
+              --virtual-time-budget=300000 --dump-dom ^
+              file:///C:/projects/astro/test/pdf-pages.html
+
+     The pages come out as data URLs inside <i data-page="n">.
+     Change WANT to pick different ones.  It watches the export
+     itself rather than repeating its decisions, so what is drawn
+     here is what lands in the file. -->
+<html lang="en"><head><meta charset="utf-8"><title>pdf pages</title></head>
+<body><pre id="out">rendering…</pre><div id="imgs"></div>
+<iframe id="f" src="../index.html" style="width:1100px;height:800px;border:0"></iframe>
+<script>
+var WANT = [1, 2, 3, 8, 20, 39];      /* 1-based page numbers */
+var LOG = [], seen = 0;
+
+document.getElementById('f').onload = function () {
+  var w = this.contentWindow, d = this.contentDocument;
+  setTimeout(function () {
+    d.getElementById('k-name').value = 'Test Subject';
+    d.getElementById('k-dob').value = '1990-05-15';
+    d.getElementById('k-tob').value = '09:30';
+    d.getElementById('k-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+    setTimeout(function () { go(w, d); }, 1500);
+  }, 1200);
+};
+
+function go(w, d) {
+  var P = w.ReportPdf;
+  var realSave = w.Util.saveBlob;
+  w.Util.saveBlob = function () { return Promise.resolve(); };
+
+  P.save({
+    report: d.getElementById('k-report'),
+    decorate: w.Kundali.expandForPdf,
+    onBand: function (b) {
+      var gaps = 0;
+      for (var g = 0; g < b.ink.length; g++) if (b.ink[g] <= b.geom.gutter) gaps++;
+      LOG.push('band at y=' + Math.round(b.y) + ': ' + b.pages.length +
+               ' pages, ' + gaps + ' gap rows of ' + b.ink.length +
+               ', atEnd=' + b.plan.atEnd);
+      for (var i = 0; i < b.pages.length; i++) {
+        seen++;
+        if (WANT.indexOf(seen) < 0) continue;
+        var p = b.pages[i], h = p.bottom - p.top;
+        var c = document.createElement('canvas');
+        c.width = b.canvas.width; c.height = h;
+        var x = c.getContext('2d');
+        x.fillStyle = b.bgCss; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(b.canvas, 0, p.top, c.width, h, 0, 0, c.width, h);
+
+        /* how much of the page is not background */
+        var im = x.getImageData(0, 0, c.width, c.height).data, ink = 0, n = 0;
+        for (var q = 0; q < im.length; q += 4 * 97) {
+          n++;
+          if (Math.abs(im[q] - b.bg[0]) > 14 || Math.abs(im[q + 1] - b.bg[1]) > 14 ||
+              Math.abs(im[q + 2] - b.bg[2]) > 14) ink++;
+        }
+        LOG.push('  page ' + seen + ': ' + c.width + 'x' + c.height +
+                 '  ink ' + (ink / n * 100).toFixed(1) + '%');
+        var el = document.createElement('i');
+        el.setAttribute('data-page', seen);
+        el.textContent = c.toDataURL('image/png');
+        document.getElementById('imgs').appendChild(el);
+        c.width = 1; c.height = 1;
+      }
+    }
+  }).then(function (out) {
+    w.Util.saveBlob = realSave;
+    LOG.push('');
+    LOG.push(out.pages + ' pages, ' + (out.blob.size / 1048576).toFixed(2) + ' MB');
+    document.getElementById('out').textContent = LOG.join('\n');
+  }, function (e) {
+    w.Util.saveBlob = realSave;
+    document.getElementById('out').textContent = LOG.join('\n') + '\nFAILED: ' + e;
+  });
+}
+</script></body></html>

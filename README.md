@@ -34,6 +34,7 @@ js/jaimini.js     चर कारक, आरूढ पद, कारकां�
 js/bala.js        षड्बल, भाव बल, विंशोपक बल
 js/geo.js         Birth-place search, and the UTC offset for the birth date
 js/chakra.js      Chart drawing, North Indian and South Indian
+js/pdf.js         Paginating the report into a PDF
 js/rashifal.js    आजको राशिफल: Nepal-day clock, गोचर scoring, no-repeat wording
 js/rashifal-text.js
                   Every sentence the राशिफल can use, नेपाली and English
@@ -259,14 +260,15 @@ has a midpoint to measure from; no placement in the report depends on them.
 
 ### Running the checks
 
-The engine is covered by 325 assertions, and the assembled page by 86 more driven through a
-real browser. Neither needs Node, npm or any install.
+The engine is covered by 383 assertions; the assembled page, the PDF export and the page
+without `js/geo.js` by 144 more, driven through a real browser. Neither needs Node, npm or
+any install.
 
 ```
 cscript //Nologo //E:JScript test\run.js test/t-ephem.js test/t-astro.js ^
     test/t-varga.js test/t-ashtakavarga.js test/t-dasha.js test/t-bala.js ^
-    test/t-bala-spread.js test/t-chakra.js test/t-geo.js test/t-phala.js ^
-    test/t-page.js
+    test/t-bala-spread.js test/t-chakra.js test/t-geo.js test/t-pdf.js ^
+    test/t-phala.js test/t-page.js
 ```
 
 `test/run.js` runs the site's own `.js` files through the JScript host that ships with
@@ -287,7 +289,25 @@ language all redraw without throwing, that nothing reached the page as `undefine
 need the network; without it they assert instead that the control degrades to the Nepal
 list and says so.
 
-A third, smaller probe backs the claim made further down that `js/geo.js` can simply be
+The PDF has a browser suite of its own, because the thing it has to get right — that no
+page ends in the middle of anything — can only be checked against the photographed pixels:
+
+```
+chrome --headless=new --disable-gpu --allow-file-access-from-files ^
+       --virtual-time-budget=300000 --dump-dom test/pdf-probe.html
+```
+
+It watches the real export through its `onBand` hook rather than repeating its decisions.
+An earlier version of that probe ran the page plan over its own captures instead, and
+passed while the export was cutting every page through the text — the two had drifted
+apart. Checking a copy of the code is not checking the code. It also verifies that the
+bands join without skipping or repeating, and that consecutive bands photograph the
+overlap identically, which is what would catch the renderer's metrics changing mid-export.
+
+`test/pdf-pages.html` renders chosen pages to PNG so a person can look at them. Page
+counts and gap arithmetic can all be right while the picture is still wrong.
+
+A last, smaller probe backs the claim made further down that `js/geo.js` can simply be
 deleted. It needs a copy of `index.html` with that one script tag removed, which is **not**
 kept in the repository — a stale duplicate would drift out of step with the real page — so
 regenerate it first. The exact `sed` to do that sits in the comment at the top of
@@ -363,14 +383,62 @@ equivalent is simply not shown.
 
 ### PDF reports
 
-`js/kundali.js` loads `html2canvas` and `jsPDF` from cdnjs the first time someone clicks
-**PDF डाउनलोड**, renders the report, and slices it into A4 pages. Loading on demand keeps
-roughly 500 KB off the first page load, which matters on a phone connection.
+`js/pdf.js` loads `html2canvas` and `jsPDF` from cdnjs the first time someone clicks
+**PDF डाउनलोड**. Loading on demand keeps roughly 500 KB off the first page load, which
+matters on a phone connection.
 
-The PDF is image-based, which is deliberate: it keeps Devanagari shaping exactly as the
-browser drew it, with no font embedding. The **प्रिन्ट** button is there as a fallback.
+The file is image-based, which is deliberate: it keeps Devanagari shaping exactly as the
+browser drew it, with no font embedding. jsPDF cannot shape Devanagari — there is no
+HarfBuzz in it — so text in a real text PDF would come out with the matras in the wrong
+places. The **प्रिन्ट** button is there as a fallback, and the browser's own print engine
+does produce a proper text PDF if that is what you want.
 
-### Visit counter
+**What gets photographed.** Not the screen. The screen shows one of the sixteen वर्ग
+charts, one of the four दशा panes, and nine of the 782 विंशोत्तरी rows — the rest are a
+click away. `buildCopy` makes a detached copy of the report at a fixed 780px with
+everything open, every row expanded and all sixteen charts drawn, so the file holds the
+whole reading. A full one runs to about forty A4 pages and seven or eight megabytes.
+
+The copy is also forced to the light palette whatever theme the visitor is reading in. A
+dark theme on A4 is a sheet of ink.
+
+**Where the pages end.** This is the part worth knowing about. The obvious approach is to
+measure the copy in the browser and cut between its boxes — that was built first, and it
+does not work. html2canvas does not use the browser's layout: it reads computed styles and
+places the boxes itself, it has no CSS grid and no flexbox, and its text metrics are its
+own. Over a full reading its idea of the report comes out about a third shorter than the
+browser's, so every break planned against the DOM landed somewhere else in the file.
+
+So the pages are planned against the rendered pixels instead. A band of the report is
+photographed, the ink in each row is counted, and the page ends on a row that has none — a
+gap the picture really has. A row crossed only by a table's side rule still counts as a
+gap, since cutting a vertical line hurts nothing. Two consequences:
+
+- Anything that must not be split carries a faint tint (`--surface-2`, the colour the site
+  already uses for its cards). A tinted block has no background row inside it, so no break
+  can land there. That is how a chart keeps its heading and a heading keeps the paragraph
+  under it — see `.pdf-keep` and `keepTogether`.
+- The background colour must be the copy's own. Being told the wrong one does not shift a
+  break slightly; it means no row anywhere counts as background, no gap is ever found, and
+  every page is cut straight through the text. `save` reads it off the copy rather than
+  taking it from the caller, because that bug happened.
+
+Side-by-side pairs — the two lagna charts, the summary tiles, the sixteen वर्ग — are
+rebuilt as real `<table>` elements before capture. html2canvas draws a table from its own
+reading of the structure but renders a grid container as a plain block, so a grid pair
+comes out stacked and at the wrong size.
+
+The report is photographed in bands of about five pages rather than in one piece. In one
+canvas a full reading would be a third of a gigabyte of RGBA, which a phone will refuse to
+allocate. Each band is drawn, cut into pages and released before the next is taken.
+
+**What it does not do.** A table continued onto the next page does not repeat its heading
+row. Nothing in the pixels says which table a page is in, and the DOM cannot be asked
+because its layout is not the one in the picture. For the long विंशोत्तरी tree that means
+twenty-odd pages of दशानाथ / देखि / सम्म / वर्ष columns with the heading on the first
+alone.
+
+### Visit counter### Visit counter
 
 Out of the box the counter records visits **in each visitor's own browser**. A browser
 cannot keep a shared tally on its own.

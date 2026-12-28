@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<!-- The PDF export, end to end, in a real browser.
+
+     Two things the old export got wrong are checked here.  That
+     the copy the file is photographed from holds the whole
+     reading rather than the current view of it — fifteen of the
+     sixteen वर्ग charts, three of the four दशा panes and 773 of
+     the 782 विंशोत्तरी rows are not on the screen at all.  And
+     that no page ends in the middle of anything, which is
+     checked against the photographed pixels rather than against
+     the DOM, because html2canvas does not use the browser's
+     layout and the two do not agree.
+
+       chrome --headless=new --disable-gpu --allow-file-access-from-files ^
+              --virtual-time-budget=200000 --dump-dom ^
+              file:///C:/projects/astro/test/pdf-probe.html
+
+     The last groups need the network: the two libraries come
+     from a CDN.  Without it they are skipped, loudly.
+  -->
+<html lang="en"><head><meta charset="utf-8"><title>pdf probe</title></head>
+<body><pre id="out">running…</pre>
+<iframe id="f" src="../index.html" style="width:1100px;height:800px;border:0"></iframe>
+<script>
+var LOG = [], F = 0, C = 0, errs = [];
+function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
+function ok(l, c, d) { C++; if (!c) F++; LOG.push((c ? '  ok   ' : '  FAIL ') + pad(l, 54) + (d || '')); }
+function head(t) { LOG.push(''); LOG.push('--- ' + t + ' ---'); }
+function note(t) { LOG.push('         ' + t); }
+function done() {
+  LOG.push('');
+  LOG.push(F ? ('*** ' + F + ' of ' + C + ' FAILED') : ('all ' + C + ' pdf checks passed'));
+  document.getElementById('out').textContent = LOG.join('\n');
+}
+
+/* ReportPdf fetches the libraries on the first export; the
+   checks below need them sooner than that. */
+function libs(d) {
+  var one = function (src) {
+    return new Promise(function (res, rej) {
+      var sc = d.createElement('script');
+      sc.src = src; sc.onload = res; sc.onerror = rej;
+      d.head.appendChild(sc);
+    });
+  };
+  return Promise.all([
+    one('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+    one('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+  ]);
+}
+
+document.getElementById('f').onload = function () {
+  var w = this.contentWindow, d = this.contentDocument;
+  w.addEventListener('error', function (e) { errs.push(e.message); });
+  setTimeout(function () {
+    d.getElementById('k-name').value = 'Test Subject';
+    d.getElementById('k-dob').value = '1990-05-15';
+    d.getElementById('k-tob').value = '09:30';
+    d.getElementById('k-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+    setTimeout(function () {
+      libs(d).then(function () { run(w, d); }, function () { run(w, d); });
+    }, 1500);
+  }, 1200);
+};
+
+function run(w, d) {
+  var P = w.ReportPdf, report = d.getElementById('k-report');
+
+  head('The module is there');
+  ok('ReportPdf is loaded', !!P, '');
+  ok('and the report knows how to expand itself', !!(w.Kundali && w.Kundali.expandForPdf), '');
+  if (!P) { done(); return; }
+
+  head('What is on the screen is only part of the reading');
+  var shownPanes = d.querySelectorAll('#k-report .dasha-pane:not([hidden])').length;
+  var shownRows = 0, trs = d.querySelectorAll('#k-dasha tr'), i;
+  for (i = 0; i < trs.length; i++) if (!trs[i].hidden) shownRows++;
+  ok('one dasha pane is visible', shownPanes === 1, shownPanes + ' of 4');
+  ok('nine dasha rows are visible', shownRows === 9, shownRows + ' of ' + trs.length);
+  ok('one varga chart is drawn',
+     d.querySelectorAll('#k-varga-chart svg').length === 1, '');
+
+  head('The copy holds all of it');
+  var built = P.buildCopy(report, w.Kundali.expandForPdf);
+  var copy = built.doc;
+  ok('all four dasha panes are open',
+     copy.querySelectorAll('.dasha-pane:not([hidden])').length === 4, '');
+  var hidden = 0, all = copy.querySelectorAll('tr');
+  for (i = 0; i < all.length; i++) if (all[i].hidden) hidden++;
+  ok('no table row is left collapsed', hidden === 0, hidden + ' still hidden');
+  ok('every dasha row came across', all.length >= trs.length,
+     all.length + ' rows in the copy, ' + trs.length + ' in the tree alone');
+  ok('all sixteen varga charts are drawn',
+     copy.querySelectorAll('.pdf-varga svg').length === 16,
+     copy.querySelectorAll('.pdf-varga svg').length + '');
+  ok('the tab strips are gone', copy.querySelectorAll('.no-print').length === 0, '');
+  ok('so are the expand carets', copy.querySelectorAll('.twist').length === 0, '');
+
+  head('The pairs are real tables, not grids');
+  /* html2canvas draws a <table> but ignores display:grid, so
+     anything meant to stand side by side has to be one. */
+  ok('the two lagna charts share a table row',
+     copy.querySelectorAll('.chart-pair table.pdf-grid > tbody > tr').length === 1, '');
+  ok('that row holds both charts',
+     copy.querySelectorAll('.chart-pair table.pdf-grid td svg').length === 2, '');
+  ok('the sixteen vargas are eight rows of two',
+     copy.querySelectorAll('.pdf-varga table.pdf-grid > tbody > tr').length === 8, '');
+  ok('the summary tiles are three to a row',
+     copy.querySelectorAll('.k-summary table.pdf-grid > tbody > tr').length === 2, '');
+  var loose = copy.querySelectorAll('svg:not([width])').length;
+  ok('every chart has its size nailed down', loose === 0, loose + ' without a width');
+
+  head('The copy does not collide with the live page');
+  ok('it carries no ids', copy.querySelectorAll('[id]').length === 0,
+     copy.querySelectorAll('[id]').length + ' left');
+  ok('getElementById still finds the real report',
+     d.getElementById('k-report') === report, '');
+  ok('and the real dasha tree is untouched',
+     d.querySelectorAll('#k-dasha tr').length === trs.length, '');
+  ok('the copy is 780px wide', copy.getBoundingClientRect().width === 780,
+     copy.getBoundingClientRect().width + 'px');
+
+  built.host.parentNode.removeChild(built.host);
+  ok('and it comes out of the document again', !d.querySelector('.pdf-host'), '');
+
+  if (typeof w.html2canvas !== 'function') {
+    head('The rest needs the network');
+    ok('html2canvas could be loaded', false, 'the library comes from a CDN');
+    done(); return;
+  }
+
+  head('The reading goes on paper in the light palette');
+  /* The site follows the visitor's colour scheme.  A dark theme
+     on A4 is a sheet of ink — and worse, the page breaks are
+     found by looking for rows of background colour, so a copy
+     that came out dark while white was expected would have no
+     gaps at all and every page would be cut through the text.
+     That is not hypothetical: it is what happened. */
+  var root = d.documentElement, was = root.getAttribute('data-theme');
+  root.setAttribute('data-theme', 'dark');
+  var darkCopy = P.buildCopy(report, w.Kundali.expandForPdf);
+  var darkBg = w.getComputedStyle(darkCopy.doc).backgroundColor;
+  var darkInk = w.getComputedStyle(darkCopy.doc).color;
+  ok('the page itself went dark',
+     w.getComputedStyle(d.body).backgroundColor !== 'rgb(238, 240, 245)',
+     w.getComputedStyle(d.body).backgroundColor);
+  ok('but the copy stays white', P.rgb(darkBg).join(',') === '255,255,255', darkBg);
+  ok('with dark text on it', P.rgb(darkInk).join(',') === '21,26,48', darkInk);
+  ok('and the module reads that colour, not the page\'s',
+     P.rgb(P.pageColour(darkCopy.doc, '#000')).join(',') === '255,255,255',
+     P.pageColour(darkCopy.doc, '#000'));
+  darkCopy.host.parentNode.removeChild(darkCopy.host);
+  if (was) { root.setAttribute('data-theme', was); } else { root.removeAttribute('data-theme'); }
+
+  /* ---------- the rule the module exists for ---------- */
+  head('No page ends in the middle of anything');
+
+  var realSave = w.Util.saveBlob;
+  w.Util.saveBlob = function () { return Promise.resolve(); };
+  var bands = [], t0 = Date.now(), lastCount = 0, lastTotal = 0;
+
+  /* Watch the export's own decisions.  An earlier version of
+     this probe re-ran the plan over its own captures instead,
+     and passed while the real export was cutting every page
+     through the text — the two had drifted apart.  Checking the
+     copy is not checking the thing. */
+  w.ReportPdf.save({
+    report: report,
+    decorate: w.Kundali.expandForPdf,
+    onProgress: function (c, t) { lastCount = c; lastTotal = t; },
+    onBand: function (b) {
+      var keep = { y: b.y, bandCss: b.bandCss, bg: b.bg.join(','),
+                   gutter: b.geom.gutter, pageRows: b.geom.pageRows,
+                   atEnd: b.plan.atEnd, raw: b.plan.pages.length,
+                   pages: [], ink: [], gutterRows: 0, minInk: 1e9 };
+      for (var i = 0; i < b.pages.length; i++) {
+        keep.pages.push({ top: b.pages[i].top, bottom: b.pages[i].bottom });
+      }
+      /* keep the ink profile so the page feet can be checked,
+         and a sample of the overlap so drift can be caught */
+      for (i = 0; i < b.ink.length; i++) {
+        keep.ink.push(b.ink[i]);
+        if (b.ink[i] <= b.geom.gutter) keep.gutterRows++;
+        if (b.ink[i] < keep.minInk) keep.minInk = b.ink[i];
+      }
+      bands.push(keep);
+    }
+  }).then(function (out) {
+    var ms = Date.now() - t0, i, k;
+
+    ok('the export ran in bands', bands.length > 1, bands.length + ' bands');
+    ok('the last band is the one that found the end',
+       bands[bands.length - 1].atEnd === true, '');
+
+    /* the background it compared against was the copy's own */
+    ok('it read the copy\'s own background colour',
+       bands[0].bg === '255,255,255', bands[0].bg);
+    ok('so most rows of the photograph are background',
+       bands[0].gutterRows > bands[0].ink.length * 0.1,
+       bands[0].gutterRows + ' gap rows of ' + bands[0].ink.length);
+    ok('and some row of it is pure background', bands[0].minInk === 0,
+       'least ink in a row: ' + bands[0].minInk);
+
+    /* THE rule, against the pixels each page was cut from */
+    var bad = 0, forced = 0, total = 0, shortest = 1e9, tallest = 0;
+    for (k = 0; k < bands.length; k++) {
+      var B = bands[k];
+      for (i = 0; i < B.pages.length; i++) {
+        var p = B.pages[i], h = p.bottom - p.top;
+        total++;
+        if (h < shortest) shortest = h;
+        if (h > tallest) tallest = h;
+        if (p.bottom < B.ink.length && B.ink[p.bottom] > B.gutter) {
+          var hadGap = false;
+          for (var z = p.top + 1; z <= p.bottom; z++) {
+            if (B.ink[z] <= B.gutter) { hadGap = true; break; }
+          }
+          if (hadGap) bad++; else forced++;
+        }
+      }
+    }
+    ok('NO page foot cuts through ink', bad === 0, bad + ' of ' + total + ' cut content');
+    if (forced) note(forced + ' page(s) cut something taller than a page — unavoidable');
+    ok('no page is taller than A4', tallest <= bands[0].pageRows,
+       tallest + ' rows of ' + bands[0].pageRows);
+    ok('no page is a hard cut at the page limit',
+       forced === 0, forced + ' cut at the limit');
+    ok('no page is nearly empty', shortest > bands[0].pageRows * 0.2,
+       shortest + ' rows, ' + (shortest / bands[0].pageRows * 100).toFixed(0) + '% of a page');
+
+    /* the bands must join without skipping or repeating */
+    var skew = 0, worst = 0;
+    for (k = 1; k < bands.length; k++) {
+      var prev = bands[k - 1];
+      var expect = prev.y + prev.pages[prev.pages.length - 1].bottom / w.ReportPdf.SCALE;
+      var off = Math.abs(bands[k].y - expect);
+      if (off > 0.51) skew++;
+      if (off > worst) worst = off;
+    }
+    ok('each band starts where the last page ended', skew === 0,
+       skew + ' bands adrift, worst ' + worst.toFixed(1) + 'px');
+
+    /* the overlap between consecutive bands must look the same
+       in both, or the photographer's metrics changed mid-export
+       and content has been skipped or repeated */
+    var drift = 0, cmp = 0;
+    for (k = 1; k < bands.length; k++) {
+      var a = bands[k - 1], b2 = bands[k];
+      var shift = Math.round((b2.y - a.y) * w.ReportPdf.SCALE);
+      for (i = 0; i < 4000 && shift + i < a.ink.length; i += 7) {
+        cmp++;
+        if (Math.abs(a.ink[shift + i] - b2.ink[i]) > 2) drift++;
+      }
+    }
+    ok('the photograph is the same from one band to the next',
+       drift === 0, drift + ' of ' + cmp + ' sampled rows differ');
+
+    head('Building the file');
+    ok('a file came out', !!out && !!out.blob, '');
+    ok('it is a PDF', out.blob.type.indexOf('pdf') >= 0, out.blob.type);
+    ok('with real weight to it', out.blob.size > 200000,
+       (out.blob.size / 1048576).toFixed(2) + ' MB');
+    ok('its pages are the ones the bands produced', out.pages === total,
+       out.pages + ' written, ' + total + ' planned');
+    ok('the progress report ended on the true total',
+       lastTotal === out.pages && lastCount === out.pages,
+       lastCount + '/' + lastTotal + ' vs ' + out.pages);
+    ok('it took a reasonable time', ms < 180000, (ms / 1000).toFixed(1) + ' s');
+    ok('the host was cleaned up afterwards', !d.querySelector('.pdf-host'), '');
+    ok('no script errors', errs.length === 0, errs.join(' | '));
+    pagesSeen = total;
+    return readPdf(out.blob);
+  }).then(function (text) {
+    var n = (text.match(/\/Type\s*\/Page[^s]/g) || []).length;
+    ok('the file itself declares that many pages', n === pagesSeen,
+       n + ' /Type /Page objects, ' + pagesSeen + ' planned');
+    ok('and it carries the images', text.indexOf('/Image') >= 0, '');
+    w.Util.saveBlob = realSave;
+    done();
+  }, function (e) {
+    ok('the export finished', false, String(e && e.message || e));
+    w.Util.saveBlob = realSave;
+    done();
+  });
+}
+
+var pagesSeen = 0;
+
+/* Read the blob back as latin-1 so the PDF's object headers,
+   which are ASCII, can be counted without decoding the streams. */
+function readPdf(blob) {
+  return blob.arrayBuffer().then(function (buf) {
+    var b = new Uint8Array(buf), s = [], i;
+    for (i = 0; i < b.length; i++) s.push(String.fromCharCode(b[i]));
+    return s.join('');
+  });
+}
+</script></body></html>

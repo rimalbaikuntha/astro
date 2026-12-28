@@ -302,6 +302,8 @@
       'msg.kundaliRange': 'बि.सं. मिति २०००–२०९० भित्र हुनुपर्छ',
       'msg.pdfWait': 'PDF तयार हुँदैछ…',
       'msg.pdfFail': 'PDF बनेन। प्रिन्ट बटन प्रयोग गर्नुहोस्।',
+      'msg.pdfPage': 'पृष्ठ {done}/{total}…',
+      'msg.pdfPageN': 'पृष्ठ {done}…',
       'msg.printBlocked': 'यहाँबाट प्रिन्ट गर्न मिल्दैन — PDF डाउनलोड प्रयोग गर्नुहोस्।',
       'msg.noDownload': 'यो ठाउँबाट फाइल डाउनलोड गर्न मिल्दैन।'
     },
@@ -601,6 +603,8 @@
       'msg.kundaliRange': 'BS dates must fall within 2000–2090',
       'msg.pdfWait': 'Building the PDF…',
       'msg.pdfFail': 'The PDF failed. Use the Print button instead.',
+      'msg.pdfPage': 'Page {done} of {total}…',
+      'msg.pdfPageN': 'Page {done}…',
       'msg.printBlocked': 'Printing is blocked here — use Download PDF.',
       'msg.noDownload': 'Downloads are not available in this view.'
     }

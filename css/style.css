@@ -918,3 +918,98 @@ tr.row-weak td { color: var(--muted); }
   .geo-list { display: none !important; }
 }
 .print-only { display: none; }
+
+/* ---------- the detached copy the PDF is photographed from ----------
+   html2canvas draws a <table> from the browser's own layout, but
+   it ignores display:grid, display:flex and display:table set on
+   an ordinary element and lays those out as plain blocks.  The
+   page breaks are planned from the browser's layout and drawn
+   from html2canvas's, so anything the two disagree about becomes
+   a break through the middle of something.
+
+   The copy is therefore built from the two things they agree on:
+   blocks that stack, and real tables.  js/pdf.js rebuilds every
+   side-by-side pair as a <table class="pdf-grid"> and flattens
+   whatever grid or flexbox is left to display:block; the rules
+   here only dress the result.  test/pdf-probe.html measures the
+   rendered picture against the plan and fails if they drift. */
+/* The reading goes on paper in the light palette whatever the
+   visitor is reading the site in.  A dark theme on A4 is a
+   sheet of ink, and — less obviously — the page breaks are
+   found by looking for rows of background colour in the
+   photograph, so the copy and the colour it is compared against
+   have to be the same.  Restating the custom properties here
+   rather than toggling data-theme keeps the live page's own
+   appearance untouched while the file is built. */
+.pdf-doc {
+  --bg:            #eef0f5;
+  --surface:       #ffffff;
+  --surface-2:     #f6f7fb;
+  --ink:           #151a30;
+  --ink-2:         #39415f;
+  --muted:         #67708d;
+  --line:          #d8dde9;
+  --line-strong:   #bcc4d6;
+  --accent:        #b3730d;
+  --accent-strong: #8c5908;
+  --accent-soft:   #f7eada;
+  --deep:          #22265c;
+  --deep-soft:     #e7e9f6;
+  --good:          #15715a;
+  --good-soft:     #dcefe7;
+  --warn:          #8a6206;
+  --warn-soft:     #f7ecd3;
+  --crit:          #a32a22;
+  --crit-soft:     #f7e2e0;
+  --on-deep:       #ffffff;
+  --on-accent:     #ffffff;
+
+  padding: 0 !important;
+  background: var(--surface);
+  color: var(--ink);
+}
+.pdf-doc .panel, .pdf-doc .chart-card,
+.pdf-doc .table-scroll, .pdf-doc .k-summary { box-shadow: none; }
+
+/* A scroller cannot scroll on paper; it may only grow. */
+.pdf-doc .table-scroll { overflow: visible; }
+.pdf-doc table.data { min-width: 0; }
+
+/* Blocks that must not be split carry the site's secondary
+   surface colour.  js/pdf.js ends a page on a row of background
+   colour, so a block that is tinted all the way through has no
+   row a break could land on — which is how a chart keeps its
+   heading, and a heading keeps the paragraph under it. */
+.pdf-doc .chart-card,
+.pdf-doc .pdf-keep { background: var(--surface-2); }
+.pdf-doc .pdf-keep { padding: 1px 0 8px; }
+.pdf-doc .pdf-keep > :first-child { margin-top: 0; }
+
+/* the side-by-side pairs */
+.pdf-doc table.pdf-grid {
+  width: 100%; table-layout: fixed;
+  border-collapse: separate; border-spacing: 9px 0;
+  margin: 0 0 16px;
+}
+.pdf-doc table.pdf-grid > tbody > tr > td { vertical-align: top; padding: 0 0 12px; }
+
+/* the summary tiles */
+.pdf-doc .k-summary { border: 0; border-radius: 0; overflow: visible; margin-bottom: 18px; }
+.pdf-doc .k-summary table.pdf-grid { border-spacing: 0; margin-bottom: 0; }
+.pdf-doc .k-summary td { padding: 0; }
+.pdf-doc .k-cell { border: 1px solid var(--line); padding: 11px 14px; height: 100%; }
+
+/* the sixteen वर्ग charts */
+.pdf-doc .pdf-varga .chart-card { padding: 12px; }
+.pdf-doc .pdf-varga h5 {
+  font-size: 13.5px; text-align: center; margin-bottom: 8px; color: var(--ink-2);
+  line-height: var(--lead-tight);
+}
+.pdf-doc .pdf-varga .varga-for { text-align: center; font-size: 11px; margin-top: 7px; }
+
+/* what is left stacks: two cards side by side would be two
+   blocks sharing one band of the page, and a break between them
+   would mean nothing */
+.pdf-doc .phala-card { border-bottom: 1px solid var(--line); }
+.pdf-doc .phala-card .pn { margin-right: 8px; }
+.pdf-doc .jaimini-pair > * { margin-bottom: 14px; }

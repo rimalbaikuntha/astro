@@ -819,54 +819,75 @@
     wrap.hidden = false;
   }
 
-  /* ---------- PDF ---------- */
-  var libsPromise = null;
-  function loadLibs() {
-    if (libsPromise) return libsPromise;
-    var one = function (src) {
-      return new Promise(function (res, rej) {
-        var s = document.createElement('script');
-        s.src = src; s.async = true;
-        s.onload = res; s.onerror = function () { rej(new Error('load failed: ' + src)); };
-        document.head.appendChild(s);
-      });
-    };
-    libsPromise = Promise.all([
-      one('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
-      one('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
-    ]);
-    return libsPromise;
+  /* ---------- PDF ----------
+     The file is paginated by js/pdf.js, which measures a
+     detached copy of the report and ends every page on a
+     boundary between blocks.  Two things are settled here,
+     because they need the chart: the sixteen वर्ग charts, only
+     one of which is ever drawn on screen, and the file name. */
+  function expandForPdf(copy, byKey) {
+    var P = global.ReportPdf;
+    /* three summary tiles to a row, the two lagna charts side by
+       side, and the sixteen वर्ग charts two to a row — each as a
+       real table, which is the only side-by-side layout the
+       photographer and the browser agree on. */
+    P.pairUp(byKey(copy, 'k-sum'), 3);
+    P.pairUp(copy.querySelector('.chart-pair'), 2);
+    vargaCharts(copy, byKey, P);
+  }
+
+  function vargaCharts(copy, byKey, P) {
+    if (!global.Varga || !lastChart) return;
+    var view = byKey(copy, 'k-varga-view');
+    if (!view) return;
+
+    var lang = L();
+    view.className = 'pdf-varga';
+    view.innerHTML = global.Varga.LIST.map(function (v) {
+      var vc = global.Varga.chart(v.k, lastChart);
+      return '<div class="chart-card">' +
+        '<h5>' + E(lang === 'ne' ? v.ne : v.en) + '  (' +
+        E(v.k.replace('D', 'D-')) + ')</h5>' +
+        drawChart(vc.ascSign, vc.bodies, lang === 'ne' ? v.ne : v.en) +
+        '<p class="hint varga-for">' + E(lang === 'ne' ? v.forNe : v.forEn) +
+        '</p></div>';
+    }).join('');
+    P.pairUp(view, 2);
+  }
+
+  function pdfName() {
+    var who = (lastInput && lastInput.name || '').replace(/[^\wऀ-ॿ -]/g, '').trim();
+    return (who || 'kundali') + '-kundali.pdf';
   }
 
   function exportPdf() {
-    if (!lastChart) return;
+    if (!lastChart || !global.ReportPdf) return;
     var btn = document.getElementById('k-pdf');
+    var label = btn.textContent;
     btn.disabled = true;
     global.Util.toast(T('msg.pdfWait'));
-    loadLibs().then(function () {
-      var el = document.getElementById('k-report');
-      var bg = getComputedStyle(document.body).backgroundColor || '#ffffff';
-      return global.html2canvas(el, { scale: 2, backgroundColor: bg, logging: false, windowWidth: el.scrollWidth });
-    }).then(function (canvas) {
-      var jsPDF = global.jspdf.jsPDF;
-      var pdf = new jsPDF('p', 'mm', 'a4');
-      var pw = 210, ph = 297, margin = 8;
-      var iw = pw - margin * 2;
-      var ih = canvas.height * iw / canvas.width;
-      var img = canvas.toDataURL('image/jpeg', 0.92);
-      var usable = ph - margin * 2;
-      pdf.addImage(img, 'JPEG', margin, margin, iw, ih);
-      var left = ih - usable;
-      while (left > 0) {
-        pdf.addPage();
-        pdf.addImage(img, 'JPEG', margin, margin - (ih - left), iw, ih);
-        left -= usable;
-      }
-      var who = (lastInput.name || 'kundali').replace(/[^\wऀ-ॿ -]/g, '').trim() || 'kundali';
-      return global.Util.saveBlob(pdf.output('blob'), who + '-kundali.pdf');
-    }).catch(function () {
+
+    /* The total is not known until the last band, because how
+       many pages a reading makes depends on where the gaps in
+       it fall. */
+    var say = function (count, total) {
+      btn.textContent = total
+        ? T('msg.pdfPage').replace('{done}', N(count)).replace('{total}', N(total))
+        : T('msg.pdfPageN').replace('{done}', N(count));
+    };
+
+    global.ReportPdf.save({
+      report: document.getElementById('k-report'),
+      decorate: expandForPdf,
+      onProgress: say
+    }).then(function (out) {
+      return global.Util.saveBlob(out.blob, pdfName());
+    }).then(null, function () {
       global.Util.toast(T('msg.pdfFail'), true);
-    }).then(function () { btn.disabled = false; });
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = label;
+    });
   }
 
   function printReport() {
@@ -908,5 +929,5 @@
     document.getElementById('k-wa').addEventListener('click', shareWa);
   }
 
-  global.Kundali = { init: init, drawChart: drawChart };
+  global.Kundali = { init: init, drawChart: drawChart, expandForPdf: expandForPdf };
 })(window);
