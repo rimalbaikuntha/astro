@@ -304,6 +304,8 @@
       'msg.pdfFail': 'PDF बनेन। प्रिन्ट बटन प्रयोग गर्नुहोस्।',
       'msg.pdfPage': 'पृष्ठ {done}/{total}…',
       'msg.pdfPageN': 'पृष्ठ {done}…',
+      'pdf.folio': 'पृष्ठ {i} / {n}',
+      'pdf.head': 'जन्मकुण्डली',
       'msg.printBlocked': 'यहाँबाट प्रिन्ट गर्न मिल्दैन — PDF डाउनलोड प्रयोग गर्नुहोस्।',
       'msg.noDownload': 'यो ठाउँबाट फाइल डाउनलोड गर्न मिल्दैन।'
     },
@@ -605,6 +607,8 @@
       'msg.pdfFail': 'The PDF failed. Use the Print button instead.',
       'msg.pdfPage': 'Page {done} of {total}…',
       'msg.pdfPageN': 'Page {done}…',
+      'pdf.folio': 'Page {i} of {n}',
+      'pdf.head': 'Janma Kundali',
       'msg.printBlocked': 'Printing is blocked here — use Download PDF.',
       'msg.noDownload': 'Downloads are not available in this view.'
     }

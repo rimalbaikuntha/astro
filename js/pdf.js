@@ -52,16 +52,19 @@
 (function (global) {
   'use strict';
 
-  /* A4, and the margin the page is set inside, in millimetres. */
-  var PAGE = { w: 210, h: 297, margin: 10 };
+  /* A4, and where on it the report is set.  js/pdfart.js owns
+     these numbers, because the border rules and the running head
+     are what decide how much of the sheet is left over. */
+  var ART = global.ReportArt;
+  var PAGE = ART.LAYOUT;
 
   /* The report is re-laid out at this width before it is
      photographed, so the file has A4 proportions whatever the
      visitor's screen happens to be. */
   var CSS_W = 780;
 
-  /* Two device pixels per css pixel: 1560 across 190 mm is about
-     208 dpi, which keeps the 8.5px house numerals in the charts
+  /* Two device pixels per css pixel: 1560 across 180 mm is about
+     220 dpi, which keeps the 8.5px house numerals in the charts
      legible. */
   var SCALE = 2;
 
@@ -345,29 +348,74 @@
      ============================================================ */
   function release(c) { try { c.width = 1; c.height = 1; } catch (e) {} }
 
-  function drawPage(pdf, band, page, bgCss, mmPerCss) {
+  /* One finished sheet: parchment, the slice of the report that
+     belongs on it, and the wash over the top.
+
+     The whole sheet is the image, margins included, so that the
+     paper runs edge to edge with no seam where the text column
+     ends.  The wash goes on last and in multiply — see
+     js/pdfart.js for why that is the only order in which the
+     ornament cannot touch the page plan or the text. */
+  function drawPage(pdf, band, page, bgCss, G, wash, quality) {
     var h = Math.max(1, page.bottom - page.top);
     var c = document.createElement('canvas');
-    c.width = band.width;
-    c.height = h;
+    c.width = G.pageW;
+    c.height = G.pageH;
     var x = c.getContext('2d');
-    x.fillStyle = bgCss; x.fillRect(0, 0, c.width, c.height);
-    x.drawImage(band, 0, page.top, band.width, h, 0, 0, band.width, h);
+    x.fillStyle = bgCss;
+    x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(band, 0, page.top, band.width, h,
+                Math.round(PAGE.box.x * G.pxPerMm),
+                Math.round(PAGE.box.y * G.pxPerMm),
+                band.width, h);
 
-    pdf.addImage(c.toDataURL('image/jpeg', QUALITY), 'JPEG',
-      PAGE.margin, PAGE.margin,
-      PAGE.w - PAGE.margin * 2, (h / SCALE) * mmPerCss);
+    if (wash) {
+      x.globalCompositeOperation = 'multiply';
+      /* A browser that does not know the mode silently leaves it
+         on source-over, which would paint the wash flat over the
+         report.  Better a plain page than a hidden one. */
+      if (x.globalCompositeOperation === 'multiply') {
+        x.drawImage(wash, 0, 0, c.width, c.height);
+      }
+      x.globalCompositeOperation = 'source-over';
+    }
+
+    pdf.addImage(c.toDataURL('image/jpeg', quality || QUALITY), 'JPEG',
+                 0, 0, PAGE.w, PAGE.h);
     release(c);
   }
 
-  function stampFooters(pdf) {
-    var n = pdf.internal.getNumberOfPages();
-    if (n < 2) return;
-    pdf.setFontSize(8);
-    pdf.setTextColor(150);
-    for (var i = 1; i <= n; i++) {
+  /* The border, the running head and the folio, over every page.
+
+     This runs after the last band, because until then there is
+     no total to count the folios against. */
+  function stamp(pdf, opts) {
+    var n = pdf.internal.getNumberOfPages(), i;
+    var family = 'serif';
+    try {
+      family = global.getComputedStyle(opts.report).fontFamily || family;
+    } catch (e) {}
+
+    var head = opts.head
+      ? ART.textImage(opts.head, 44, ART.hex(ART.INK.deep), family) : null;
+    var folio = opts.folio || function (a, b) { return a + ' / ' + b; };
+    var L = PAGE, hw = head ? (4.6 * head.w / head.h) / 2 : 0;
+
+    for (i = 1; i <= n; i++) {
       pdf.setPage(i);
-      pdf.text(i + ' / ' + n, PAGE.w / 2, PAGE.h - 4.2, { align: 'center' });
+      ART.frame(pdf, { folio: n > 1 });
+      if (head) {
+        ART.place(pdf, head, L.w / 2, L.head, 4.6, 'pdf-head');
+        pdf.setDrawColor(ART.INK.soft[0], ART.INK.soft[1], ART.INK.soft[2]);
+        pdf.setLineWidth(0.25);
+        pdf.line(L.inner + 22, L.head, L.w / 2 - hw - 3.5, L.head);
+        pdf.line(L.w / 2 + hw + 3.5, L.head, L.w - L.inner - 22, L.head);
+      }
+      if (n > 1) {
+        ART.place(pdf, ART.textImage(folio(i, n), 40,
+                                     ART.hex(ART.INK.deep), family),
+                  L.w / 2, L.folio, 3.9);
+      }
     }
   }
 
@@ -407,21 +455,23 @@
   /* ============================================================
      5.  The export.
 
-     opts: { report, background, decorate, onProgress }
+     opts: { report, background, decorate, head, folio,
+             onProgress, onBand }
      Resolves with { blob, pages }.
      ============================================================ */
   function geometry() {
-    var contentW = PAGE.w - PAGE.margin * 2;
-    var mmPerCss = contentW / CSS_W;
-    var pageCss = (PAGE.h - PAGE.margin * 2) / mmPerCss;
+    var L = ART.layout(CSS_W, SCALE);
     var width = CSS_W * SCALE;
     return {
-      mmPerCss: mmPerCss,
-      pageCss: pageCss,
-      pageRows: Math.floor(pageCss * SCALE),
+      mmPerCss: L.mmPerCss,
+      pageCss: L.pageCss,
+      pageRows: L.pageRows,
+      pxPerMm: L.pxPerMm,
+      pageW: L.pageW,
+      pageH: L.pageH,
       width: width,
       /* a band holds about five pages */
-      bandCss: Math.max(Math.ceil(pageCss * 2),
+      bandCss: Math.max(Math.ceil(L.pageCss * 2),
                         Math.floor(BAND_PX / (CSS_W * SCALE * SCALE))),
       /* a row crossed only by a table's side rules is still a gap */
       gutter: Math.max(6, Math.round(width / 2 * 0.013))
@@ -432,6 +482,11 @@
     var progress = opts.onProgress || function () {};
     var G = geometry();
     var built = null, bgCss = '#ffffff', bg = [255, 255, 255];
+    /* Three sheets of paper, cycled, so that forty pages do not
+       all carry the same blot in the same corner.  The मण्डल is
+       the same on each: a watermark that wandered would read as
+       a fault rather than as a design. */
+    var sheets = [];
 
     var done = loadLibs().then(fontsReady).then(function () {
       built = buildCopy(opts.report, opts.decorate);
@@ -444,6 +499,9 @@
          text.  The copy knows what colour it is. */
       bgCss = pageColour(built.doc, opts.background);
       bg = rgb(bgCss);
+      if (opts.plain !== true) {
+        for (var s = 1; s <= 3; s++) sheets.push(ART.wash(G.pageW, G.pageH, s * 7717));
+      }
       return warmUp(built, bgCss);
     }).then(function () {
       var pdf = new global.jspdf.jsPDF('p', 'mm', 'a4');
@@ -477,7 +535,9 @@
 
           for (var i = 0; i < pages.length; i++) {
             if (written) pdf.addPage();
-            drawPage(pdf, canvas, pages[i], bgCss, G.mmPerCss);
+            drawPage(pdf, canvas, pages[i], bgCss, G,
+                     sheets.length ? sheets[written % sheets.length] : null,
+                     opts.quality);
             written++;
             progress(written, plan.atEnd ? written : 0);
           }
@@ -502,7 +562,7 @@
       }
 
       return band().then(function () {
-        stampFooters(pdf);
+        stamp(pdf, opts);
         return { blob: pdf.output('blob'), pages: written };
       });
     });
@@ -513,6 +573,8 @@
         built.host.parentNode.removeChild(built.host);
       }
       built = null;
+      for (var i = 0; i < sheets.length; i++) release(sheets[i]);
+      sheets.length = 0;
     };
     return done.then(
       function (r) { clean(); return r; },

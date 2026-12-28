@@ -3,8 +3,10 @@
    photographed band, it says where the pages end.  The rule it
    has to keep is the one the whole module exists for — a page
    may only end on a row that has no ink in it. */
+load('js/pdfart.js');
 load('js/pdf.js');
 var P = window.ReportPdf;
+var A = window.ReportArt;
 
 /* A band described as pairs of [inked rows, blank rows]. */
 function band(blocks, tail) {
@@ -166,19 +168,72 @@ eq('no rows', P.planFromInk([], 1137, {}).pages.length, 0);
 
 head('The real geometry');
 var G = P.geometry();
-ok('a page holds about 1137 css px', Math.abs(G.pageCss - 1137.158) < 0.01,
+ok('a page holds about 1122 css px', Math.abs(G.pageCss - 1122.333) < 0.01,
    G.pageCss.toFixed(3));
-eq('which is 2274 rows at scale 2', G.pageRows, 2274);
-ok('the margin leaves 190mm of content', P.PAGE.w - P.PAGE.margin * 2 === 190, '');
-ok('a band is at least two pages', G.bandCss >= G.pageCss * 2,
-   G.bandCss + ' css px');
-ok('and stays inside the pixel budget',
-   G.bandCss * P.CSS_W * P.SCALE * P.SCALE <= P.BAND_PX,
-   (G.bandCss * P.CSS_W * 4 / 1e6).toFixed(1) + ' Mpx of ' + (P.BAND_PX / 1e6));
-ok('the gutter tolerance is a few pixels, not a line of text',
-   G.gutter >= 6 && G.gutter <= 20, String(G.gutter));
+eq('which is 2244 rows at scale 2', G.pageRows, 2244);
+ok('the content box is 180mm wide', P.PAGE.box.w === 180, '');
+ok('and sits inside the inner rule',
+   P.PAGE.box.x > P.PAGE.inner && P.PAGE.inner > P.PAGE.outer, '');
+ok('the box bottom clears the folio',
+   P.PAGE.box.y + P.PAGE.box.h < P.PAGE.folio - 4, '');
+ok('the running head clears the box top',
+   P.PAGE.head > P.PAGE.inner && P.PAGE.head < P.PAGE.box.y - 2, '');
+ok('a band holds at least two pages', G.bandCss >= G.pageCss * 2, G.bandCss + ' css px');
+ok('a band stays inside the pixel budget',
+   G.bandCss * P.CSS_W * P.SCALE * P.SCALE <= P.BAND_PX, '');
+eq('the sheet is 1820 px across', G.pageW, 1820);
+eq('and 2574 px down', G.pageH, 2574);
+ok('the report lands at the box, to the pixel',
+   Math.abs(G.width / G.pxPerMm - P.PAGE.box.w) < 1e-9, '');
+var fullMm = G.pageRows / G.pxPerMm;
+ok('a full page of rows fits the box, within a tenth of a mm',
+   fullMm <= P.PAGE.box.h && P.PAGE.box.h - fullMm < 0.1,
+   fullMm.toFixed(3) + ' of ' + P.PAGE.box.h + ' mm');
 
-head('A colour string becomes three numbers');
-eq('rgb()', P.rgb('rgb(18, 24, 38)').join(','), '18,24,38');
-eq('rgba()', P.rgb('rgba(255, 255, 255, 0.9)').join(','), '255,255,255');
-eq('nonsense falls back to white', P.rgb('transparent').join(','), '255,255,255');
+eq('a colour comes back as three numbers', P.rgb('rgb(21, 26, 48)').join(','), '21,26,48');
+eq('and an unreadable one as white', P.rgb('nonsense').join(','), '255,255,255');
+
+head('The ornament');
+ok('the wash may never darken by more than a ninth',
+   A.WASH_FLOOR >= 226 && A.WASH_FLOOR <= 255,
+   A.WASH_FLOOR + '/255 = ' + (100 - A.WASH_FLOOR / 2.55).toFixed(1) + '% at worst');
+ok('the frame sits outside the content box',
+   A.LAYOUT.inner + 0.5 <= A.LAYOUT.box.x, '');
+ok('the ornament agrees with the page plan',
+   A.layout(P.CSS_W, P.SCALE).pageRows === G.pageRows, '');
+
+/* the arc helper: a quarter turn is a quarter turn */
+var q = A.arc(0, 0, 10, 0, Math.PI / 2);
+eq('a quarter arc is one bezier', q.length, 2);
+ok('it starts where it was asked to',
+   Math.abs(q[0][1] - 10) < 1e-9 && Math.abs(q[0][2]) < 1e-9, '');
+ok('and ends a quarter turn on',
+   Math.abs(q[1][5]) < 1e-9 && Math.abs(q[1][6] - 10) < 1e-9, '');
+var half = A.arc(0, 0, 10, 0, Math.PI);
+eq('a half turn is split in two', half.length, 3);
+ok('a full turn is split in four', A.arc(0, 0, 10, 0, Math.PI * 2).length === 5, '');
+
+/* the absolute-to-relative path conversion jsPDF's lines() needs */
+var sent = null;
+var fakePdf = { lines: function (l, x, y) { sent = { l: l, x: x, y: y }; } };
+A.draw(fakePdf, [['M', 5, 5], ['L', 9, 5], ['L', 9, 12]], 'S');
+eq('the path starts at the first point', sent.x + ',' + sent.y, '5,5');
+eq('and every step after it is relative', sent.l.join('|'), '4,0|0,7');
+A.draw(fakePdf, [['M', 0, 0], ['C', 1, 2, 3, 4, 5, 6]], 'S');
+eq('a curve keeps all three points relative to the same start',
+   sent.l.join('|'), '1,2,3,4,5,6');
+sent = null;
+A.draw(fakePdf, [['M', 1, 1]], 'S');
+ok('a path of one point draws nothing', sent === null, '');
+
+/* the paper's randomness has to be the same every run, or two
+   exports of one reading would not be the same file */
+var r1 = A.rng(99), r2 = A.rng(99), same = true;
+for (var ri = 0; ri < 50; ri++) { if (r1() !== r2()) same = false; }
+ok('the paper is seeded, not random', same, '');
+var r3 = A.rng(100), spread = A.rng(99)() !== r3();
+ok('but a different seed is a different sheet', spread, '');
+var r4 = A.rng(7), lo = 1, hi = 0;
+for (ri = 0; ri < 2000; ri++) { var v = r4(); if (v < lo) lo = v; if (v > hi) hi = v; }
+ok('and it stays inside 0..1', lo >= 0 && hi < 1,
+   lo.toFixed(4) + ' .. ' + hi.toFixed(4));

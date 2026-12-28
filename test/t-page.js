@@ -134,6 +134,7 @@ ok('graha before phala', pos('js/graha.js') < pos('js/phala.js'), '');
 ok('varga before bala', pos('js/varga.js') < pos('js/bala.js'), '');
 ok('nepali before geo', pos('js/nepali.js') < pos('js/geo.js'), '');
 ok('chakra before kundali', pos('js/chakra.js') < pos('js/kundali.js'), '');
+ok('pdfart before pdf', pos('js/pdfart.js') < pos('js/pdf.js'), '');
 ok('every engine module before kundali',
    ['js/varga.js','js/dasha.js','js/bala.js','js/jaimini.js','js/ashtakavarga.js','js/geo.js']
      .every(function (p) { return pos(p) >= 0 && pos(p) < pos('js/kundali.js'); }), '');
@@ -147,3 +148,25 @@ while ((m9 = re9.exec(css)) !== null) { declared[m9[1]] = true; }
 var undeclared = Object.keys(usedVars).filter(function (v) { return !declared[v]; });
 ok(Object.keys(usedVars).length + ' custom properties used', undeclared.length === 0,
    undeclared.join(', '));
+
+/* The PDF restates the whole palette rather than inheriting it,
+   because a reader on the dark theme would otherwise be handed
+   forty sheets of solid ink.  A colour added to :root and
+   forgotten here is exactly that bug coming back, so the two
+   lists are compared. */
+head('The PDF palette covers every colour the site theme sets');
+function paletteOf(sel) {
+  var at = css.indexOf(sel);
+  var end = css.indexOf('}', at);
+  var names = {}, mm, re = /(--[a-z0-9-]+)\s*:/g;
+  var body = css.slice(at, end);
+  while ((mm = re.exec(body)) !== null) names[mm[1]] = true;
+  return names;
+}
+var root = paletteOf(':root {'), pdfPal = paletteOf('.pdf-doc {');
+var colourish = Object.keys(root).filter(function (v) {
+  return !/^--(font|track|lead|shadow|radius|wrap)/.test(v);
+});
+var uncovered = colourish.filter(function (v) { return !pdfPal[v]; });
+ok(colourish.length + ' theme colours, all restated for paper',
+   uncovered.length === 0, uncovered.join(', '));

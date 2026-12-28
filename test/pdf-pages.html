@@ -1,83 +1,102 @@
 <!DOCTYPE html>
-<!-- Renders chosen pages of the real export to PNG so a person
-     can look at them.  Page counts and gap arithmetic can all be
-     right while the picture is still wrong, and nothing but an
-     eye settles that.
+<!-- Renders chosen pages of the real export so a person can look
+     at them.  Page counts, gap arithmetic and contrast sums can
+     all be right while the picture is still wrong, and nothing
+     but an eye settles that.
 
        chrome --headless=new --disable-gpu --allow-file-access-from-files ^
               --virtual-time-budget=300000 --dump-dom ^
               file:///C:/projects/astro/test/pdf-pages.html
 
+     It renders the finished PDF rather than the photograph that
+     went into it, because half of what makes a page — the border
+     rules, the corner lotuses, the rosette, the folio — is vector
+     drawn into the file afterwards and appears in no capture.
+
      The pages come out as data URLs inside <i data-page="n">.
-     Change WANT to pick different ones.  It watches the export
-     itself rather than repeating its decisions, so what is drawn
-     here is what lands in the file. -->
+     Change WANT to pick different ones, and QUALITY to weigh the
+     file against the look. -->
 <html lang="en"><head><meta charset="utf-8"><title>pdf pages</title></head>
 <body><pre id="out">rendering…</pre><div id="imgs"></div>
 <iframe id="f" src="../index.html" style="width:1100px;height:800px;border:0"></iframe>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-var WANT = [1, 2, 3, 8, 20, 39];      /* 1-based page numbers */
-var LOG = [], seen = 0;
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+var WANT = [1, 2, 20, 39];      /* 1-based page numbers */
+var QUALITY = 0;                /* 0 keeps the module's own */
+var ZOOM = 1.45;                /* render scale, 1 = 72 dpi */
+var LOG = [], blob = null;
 
 document.getElementById('f').onload = function () {
   var w = this.contentWindow, d = this.contentDocument;
   setTimeout(function () {
-    d.getElementById('k-name').value = 'Test Subject';
+    d.getElementById('k-name').value = 'राम बहादुर श्रेष्ठ';
     d.getElementById('k-dob').value = '1990-05-15';
     d.getElementById('k-tob').value = '09:30';
-    d.getElementById('k-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+    d.getElementById('k-form').dispatchEvent(
+      new w.Event('submit', { bubbles: true, cancelable: true }));
     setTimeout(function () { go(w, d); }, 1500);
   }, 1200);
 };
 
 function go(w, d) {
-  var P = w.ReportPdf;
   var realSave = w.Util.saveBlob;
   w.Util.saveBlob = function () { return Promise.resolve(); };
 
-  P.save({
+  w.ReportPdf.save({
     report: d.getElementById('k-report'),
     decorate: w.Kundali.expandForPdf,
+    head: 'राम बहादुर श्रेष्ठ',
+    quality: QUALITY || undefined,
+    folio: function (i, n) { return 'पृष्ठ ' + i + ' / ' + n; },
     onBand: function (b) {
-      var gaps = 0;
-      for (var g = 0; g < b.ink.length; g++) if (b.ink[g] <= b.geom.gutter) gaps++;
+      var gaps = 0, g;
+      for (g = 0; g < b.ink.length; g++) if (b.ink[g] <= b.geom.gutter) gaps++;
       LOG.push('band at y=' + Math.round(b.y) + ': ' + b.pages.length +
                ' pages, ' + gaps + ' gap rows of ' + b.ink.length +
                ', atEnd=' + b.plan.atEnd);
-      for (var i = 0; i < b.pages.length; i++) {
-        seen++;
-        if (WANT.indexOf(seen) < 0) continue;
-        var p = b.pages[i], h = p.bottom - p.top;
-        var c = document.createElement('canvas');
-        c.width = b.canvas.width; c.height = h;
-        var x = c.getContext('2d');
-        x.fillStyle = b.bgCss; x.fillRect(0, 0, c.width, c.height);
-        x.drawImage(b.canvas, 0, p.top, c.width, h, 0, 0, c.width, h);
-
-        /* how much of the page is not background */
-        var im = x.getImageData(0, 0, c.width, c.height).data, ink = 0, n = 0;
-        for (var q = 0; q < im.length; q += 4 * 97) {
-          n++;
-          if (Math.abs(im[q] - b.bg[0]) > 14 || Math.abs(im[q + 1] - b.bg[1]) > 14 ||
-              Math.abs(im[q + 2] - b.bg[2]) > 14) ink++;
-        }
-        LOG.push('  page ' + seen + ': ' + c.width + 'x' + c.height +
-                 '  ink ' + (ink / n * 100).toFixed(1) + '%');
-        var el = document.createElement('i');
-        el.setAttribute('data-page', seen);
-        el.textContent = c.toDataURL('image/png');
-        document.getElementById('imgs').appendChild(el);
-        c.width = 1; c.height = 1;
-      }
     }
   }).then(function (out) {
     w.Util.saveBlob = realSave;
+    blob = out.blob;
     LOG.push('');
-    LOG.push(out.pages + ' pages, ' + (out.blob.size / 1048576).toFixed(2) + ' MB');
+    LOG.push(out.pages + ' pages, ' + (out.blob.size / 1048576).toFixed(2) + ' MB' +
+             (QUALITY ? '  at quality ' + QUALITY : ''));
+    return out.blob.arrayBuffer();
+  }).then(function (buf) {
+    LOG.push('decoding ' + buf.byteLength + ' bytes with pdf.js ' + pdfjsLib.version);
+    document.getElementById('out').textContent = LOG.join('\n');
+    return pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+  }).then(function (doc) {
+    var i = 0;
+    function next() {
+      if (i >= WANT.length) return Promise.resolve();
+      var n = WANT[i++];
+      if (n > doc.numPages) return next();
+      return doc.getPage(n).then(function (page) {
+        var vp = page.getViewport({ scale: ZOOM });
+        var c = document.createElement('canvas');
+        c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+        return page.render({ canvasContext: c.getContext('2d'), viewport: vp })
+          .promise.then(function () {
+            var el = document.createElement('i');
+            el.setAttribute('data-page', n);
+            el.textContent = c.toDataURL('image/png');
+            document.getElementById('imgs').appendChild(el);
+            LOG.push('page ' + n + ' rendered at ' + c.width + 'x' + c.height);
+            c.width = 1; c.height = 1;
+          });
+      }).then(next);
+    }
+    return next();
+  }).then(function () {
     document.getElementById('out').textContent = LOG.join('\n');
   }, function (e) {
     w.Util.saveBlob = realSave;
-    document.getElementById('out').textContent = LOG.join('\n') + '\nFAILED: ' + e;
+    document.getElementById('out').textContent =
+      LOG.join('\n') + '\nFAILED: ' + (e && e.message || e);
   });
 }
 </script></body></html>

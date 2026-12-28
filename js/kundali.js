@@ -860,6 +860,13 @@
     return (who || 'kundali') + '-kundali.pdf';
   }
 
+  /* What runs along the head of every sheet: whose reading it
+     is, or failing a name the kind of document it is. */
+  function pdfHead() {
+    var who = (lastInput && lastInput.name || '').trim();
+    return who || T('pdf.head');
+  }
+
   function exportPdf() {
     if (!lastChart || !global.ReportPdf) return;
     var btn = document.getElementById('k-pdf');
@@ -879,6 +886,10 @@
     global.ReportPdf.save({
       report: document.getElementById('k-report'),
       decorate: expandForPdf,
+      head: pdfHead(),
+      folio: function (i, n) {
+        return T('pdf.folio').replace('{i}', N(i)).replace('{n}', N(n));
+      },
       onProgress: say
     }).then(function (out) {
       return global.Util.saveBlob(out.blob, pdfName());

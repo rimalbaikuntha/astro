@@ -942,32 +942,46 @@ tr.row-weak td { color: var(--muted); }
    rather than toggling data-theme keeps the live page's own
    appearance untouched while the file is built. */
 .pdf-doc {
-  --bg:            #eef0f5;
-  --surface:       #ffffff;
-  --surface-2:     #f6f7fb;
-  --ink:           #151a30;
-  --ink-2:         #39415f;
-  --muted:         #67708d;
-  --line:          #d8dde9;
-  --line-strong:   #bcc4d6;
-  --accent:        #b3730d;
-  --accent-strong: #8c5908;
-  --accent-soft:   #f7eada;
-  --deep:          #22265c;
-  --deep-soft:     #e7e9f6;
-  --good:          #15715a;
-  --good-soft:     #dcefe7;
-  --warn:          #8a6206;
-  --warn-soft:     #f7ecd3;
+  /* Vermilion and sepia on cream: सिन्दूर rules, palm-leaf paper.
+     Restated in full rather than inherited, because the site has
+     a dark theme and a reader who has it on would otherwise be
+     handed forty A4 sheets of solid ink — and, worse, js/pdf.js
+     would find no row of background colour anywhere and cut every
+     page through the middle of the text. */
+  --bg:            #f0e6cf;
+  --surface:       #faf3e2;
+  --surface-2:     #f4ead3;
+  --ink:           #2a1f14;
+  --ink-2:         #4a3522;
+  --muted:         #7d6549;
+  --line:          #ddc9a4;
+  --line-strong:   #c9ab7e;
+  --accent:        #9c2b15;
+  --accent-strong: #7a1f0e;
+  --accent-soft:   #f3e0d2;
+  --deep:          #7a1f0e;
+  --deep-soft:     #f1e2cf;
+  --good:          #3f6b2e;
+  --good-soft:     #e7eed9;
+  --warn:          #8a5a06;
+  --warn-soft:     #f5e9cd;
   --crit:          #a32a22;
-  --crit-soft:     #f7e2e0;
-  --on-deep:       #ffffff;
-  --on-accent:     #ffffff;
+  --crit-soft:     #f6ded9;
+  --on-deep:       #faf3e2;
+  --on-accent:     #faf3e2;
 
   padding: 0 !important;
   background: var(--surface);
   color: var(--ink);
 }
+
+/* Headings in वर्मिलियन, the body in sepia — the two inks an old
+   kundali is written in. */
+.pdf-doc h2, .pdf-doc h3, .pdf-doc .sub-head, .pdf-doc .phala-head {
+  color: var(--accent-strong);
+}
+.pdf-doc .panel { border-color: var(--line); }
+
 .pdf-doc .panel, .pdf-doc .chart-card,
 .pdf-doc .table-scroll, .pdf-doc .k-summary { box-shadow: none; }
 
