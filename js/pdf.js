@@ -34,7 +34,18 @@
    counted, and the page is ended on a row that has none: a gap
    the picture really has, rather than one the DOM implies.  A
    row crossed only by a table's side rule still counts as a gap,
-   since cutting a vertical line hurts nothing.
+   since cutting a vertical line hurts nothing.  Two things that
+   pass for a gap and are not — the fringe of descenders and
+   glyph tops at either end of one, and the thin middle of a
+   short line of type — are what settle() and isGap() are for;
+   each was a visible fault in a rendered page before it was a
+   rule here.
+
+   Everything decorative lives in js/pdfart.js and is laid over
+   the page only after it has been cut, never before: a
+   decorated background has ink in every row, and planning
+   pages against one would mean no gap is ever found and every
+   page is cut through the text.
 
    It photographs in bands rather than in one piece.  A full
    reading is some 30,000 rendered pixels tall; in one canvas
@@ -79,7 +90,7 @@
      around the Devanagari.  Lowering SCALE instead would cost
      more — the house numerals in the charts are set at 8.5px and
      have little room to lose. */
-  var QUALITY = 0.82;
+  var QUALITY = 0.72;
 
   var CDN = {
     h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
@@ -96,6 +107,86 @@
      rows, and atEnd says the reading finished inside this band
      rather than running past it.
      ============================================================ */
+  /* Is this row a gap, or the waist of a short line of type?
+
+     The gutter is set wide enough that a row crossed only by a
+     table's side rules still counts as a gap.  A short line puts
+     very little on a row — the four letters of a heading like
+     केतु cover perhaps thirty of the 780 samples, and the thin
+     part of them fewer than the gutter — so by the gutter alone
+     a heading is a place a page may end, and one did, cut
+     through the middle of the word.
+
+     What tells the two apart is the neighbourhood, in two ways.
+     A real gap sits at the lowest ink for some way above and
+     below it, where a glyph's waist has the rest of the glyph on
+     both sides and the real gap, lower still, a line away.  And
+     a real gap is several rows deep, where a waist is one or
+     two: a letter narrows and widens again within a pixel or
+     three.  WINDOW is about a line and a half. */
+  var WINDOW = 48, MIN_RUN = 4;
+  function isGap(ink, i) {
+    var n = ink.length, lo = i - WINDOW, hi = i + WINDOW, fl, k, run;
+    if (lo < 0) lo = 0;
+    if (hi > n - 1) hi = n - 1;
+    fl = ink[lo];
+    for (k = lo; k <= hi; k++) { if (ink[k] < fl) fl = ink[k]; }
+    if (ink[i] > fl + 1) return false;
+    run = 1;
+    for (k = i - 1; k >= 0 && run < MIN_RUN && ink[k] <= fl + 1; k--) run++;
+    for (k = i + 1; k < n && run < MIN_RUN && ink[k] <= fl + 1; k++) run++;
+    return run >= MIN_RUN;
+  }
+
+  /* Move a break into the quiet middle of the gap it landed in.
+
+     A gap between two lines is not uniformly empty.  Its first
+     rows still hold the descenders of the line above and its
+     last rows already hold the tops of the line below — a few
+     pixels each, far under the gutter, so both read as gap and a
+     break may be placed among them.  Put it on the lowest such
+     row, as the search above does, and the tops of the next line
+     are left on the page that is ending: a row of faint marks
+     under the last line of a table, which is what this looked
+     like before.
+
+     Whatever runs through the whole gap — a table's side rules —
+     sets the floor.  Rows at the floor are the part that belongs
+     to neither line, and the break goes in the middle of the
+     longest run of them. */
+  function settle(ink, top, cut, gutter) {
+    var n = ink.length, lo = cut, hi = cut;
+    var base, i, a = -1, qa = -1, qb = -1, quiet;
+
+    /* the whole run, including any of it below where the search
+       stopped — the search stops at the page's limit, which is
+       no guide to where the white space is */
+    while (lo > top + 1 && ink[lo - 1] <= gutter) lo--;
+    while (hi + 1 < n && ink[hi + 1] <= gutter) hi++;
+    if (hi <= lo) return cut;
+
+    base = ink[lo];
+    for (i = lo; i <= hi; i++) { if (ink[i] < base) base = ink[i]; }
+
+    for (i = lo; i <= hi + 1; i++) {
+      quiet = i <= hi && ink[i] <= base + 1;
+      if (quiet && a < 0) a = i;
+      if (!quiet && a >= 0) {
+        if (qa < 0 || (i - a) > (qb - qa + 1)) { qa = a; qb = i - 1; }
+        a = -1;
+      }
+    }
+    if (qa < 0) return cut;
+
+    /* Far enough in that the row above the break is quiet too,
+       and not merely the break itself: the page ends at the row
+       before it, and that is the row a shaved glyph top would be
+       printed on. */
+    var mid = qa + Math.floor((qb - qa + 1) / 2);
+    if (mid > cut) mid = cut;          /* a page may not outgrow A4 */
+    return mid > top ? mid : cut;
+  }
+
   function planFromInk(ink, pageRows, opts) {
     opts = opts || {};
     var gutter = opts.gutter || 0;
@@ -105,8 +196,14 @@
 
     if (!(pageRows > 0)) return { pages: [], atEnd: true, first: -1, last: -1 };
 
+    /* Any ink at all here, not merely more than the gutter.  The
+       gutter says what a page may be cut on; it does not say
+       that nothing is there.  The first row of a line of
+       Devanagari holds the tops of a few glyphs and nothing
+       else, and a reading that started or ended on one of those
+       rows would have the line shaved. */
     for (i = 0; i < n; i++) {
-      if (ink[i] > gutter) { if (first < 0) first = i; last = i; }
+      if (ink[i] > 0) { if (first < 0) first = i; last = i; }
     }
     if (last < 0) return { pages: [], atEnd: true, first: -1, last: -1 };
 
@@ -123,24 +220,59 @@
     var pages = [], y = first, guard = 0;
 
     while (y <= last && guard++ < 10000) {
-      while (y <= last && ink[y] <= gutter) y++;     /* no page opens on a gap */
-      if (y > last) break;
-
       if (y + pageRows > last) { pages.push({ top: y, bottom: last + 1 }); break; }
 
       var limit = Math.min(y + pageRows, n - 1);
       var floor = y + Math.round(pageRows * minFill);
       var cut = -1;
 
-      /* the lowest gap that still leaves the page decently full */
-      for (i = limit; i > floor; i--) { if (ink[i] <= gutter) { cut = i; break; } }
+      /* the lowest real gap that still leaves the page decently full */
+      for (i = limit; i > floor; i--) {
+        if (ink[i] <= gutter && isGap(ink, i)) { cut = i; break; }
+      }
+      /* failing that, the lowest row that merely passes for one */
+      if (cut < 0) { for (i = limit; i > floor; i--) { if (ink[i] <= gutter) { cut = i; break; } } }
       /* failing that, any gap at all */
       if (cut < 0) { for (i = limit; i > y; i--) { if (ink[i] <= gutter) { cut = i; break; } } }
       /* failing that, one thing is taller than a page and has to be cut */
       if (cut < 0) cut = limit;
+      else cut = settle(ink, y, cut, gutter);
 
       pages.push({ top: y, bottom: cut });
       y = cut;
+    }
+
+    /* A reading ends where it ends, and a short last page is
+       ordinary.  A last page holding two lines inside a full
+       border is not: it reads as a fault in the document rather
+       than as the end of one.  When the tail comes out that
+       thin, the break before it is moved up to the gap nearest
+       the middle, so the final two pages share the work.  The
+       page may only be re-cut on a gap, like any other, and
+       neither half may outgrow a page. */
+    if (atEnd && pages.length >= 2 && opts.balance !== false) {
+      var tail = pages[pages.length - 1];
+      if (tail.bottom - tail.top < pageRows * minFill) {
+        var prev = pages[pages.length - 2];
+        var mid = Math.round((prev.top + tail.bottom) / 2);
+        var from = prev.top + Math.round(pageRows * 0.25);
+        var to = Math.min(prev.top + pageRows, tail.bottom - 1);
+        var best = -1, near = pageRows * 2, loose = -1, looseNear = pageRows * 2;
+        for (i = from; i <= to; i++) {
+          if (ink[i] > gutter) continue;
+          if (isGap(ink, i) && Math.abs(i - mid) < near) {
+            near = Math.abs(i - mid); best = i;
+          }
+          if (Math.abs(i - mid) < looseNear) { looseNear = Math.abs(i - mid); loose = i; }
+        }
+        if (best < 0) best = loose;
+        if (best > prev.top) best = settle(ink, prev.top, best, gutter);
+        if (best > prev.top && best < tail.bottom &&
+            tail.bottom - best <= pageRows) {
+          pages[pages.length - 2] = { top: prev.top, bottom: best };
+          pages[pages.length - 1] = { top: best, bottom: tail.bottom };
+        }
+      }
     }
     return { pages: pages, atEnd: atEnd, first: first, last: last };
   }
@@ -499,8 +631,14 @@
          text.  The copy knows what colour it is. */
       bgCss = pageColour(built.doc, opts.background);
       bg = rgb(bgCss);
-      if (opts.plain !== true) {
+      /* Three sheets of paper.  If the device will not give us
+         the memory for them, the reading still has to come out:
+         plain parchment is a lesser thing than no PDF at all. */
+      try {
         for (var s = 1; s <= 3; s++) sheets.push(ART.wash(G.pageW, G.pageH, s * 7717));
+      } catch (e) {
+        for (var q = 0; q < sheets.length; q++) release(sheets[q]);
+        sheets.length = 0;
       }
       return warmUp(built, bgCss);
     }).then(function () {

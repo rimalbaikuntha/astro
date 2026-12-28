@@ -35,6 +35,7 @@ js/bala.js        षड्बल, भाव बल, विंशोपक ब�
 js/geo.js         Birth-place search, and the UTC offset for the birth date
 js/chakra.js      Chart drawing, North Indian and South Indian
 js/pdf.js         Paginating the report into a PDF
+js/pdfart.js      The PDF's paper, border and मण्डल watermark
 js/rashifal.js    आजको राशिफल: Nepal-day clock, गोचर scoring, no-repeat wording
 js/rashifal-text.js
                   Every sentence the राशिफल can use, नेपाली and English
@@ -260,8 +261,8 @@ has a midpoint to measure from; no placement in the report depends on them.
 
 ### Running the checks
 
-The engine is covered by 383 assertions; the assembled page, the PDF export and the page
-without `js/geo.js` by 144 more, driven through a real browser. Neither needs Node, npm or
+The engine is covered by 455 assertions; the assembled page, the PDF export and the page
+without `js/geo.js` by 155 more, driven through a real browser. Neither needs Node, npm or
 any install.
 
 ```
@@ -304,8 +305,11 @@ apart. Checking a copy of the code is not checking the code. It also verifies th
 bands join without skipping or repeating, and that consecutive bands photograph the
 overlap identically, which is what would catch the renderer's metrics changing mid-export.
 
-`test/pdf-pages.html` renders chosen pages to PNG so a person can look at them. Page
-counts and gap arithmetic can all be right while the picture is still wrong.
+`test/pdf-pages.html` renders chosen pages so a person can look at them. Page counts,
+gap arithmetic and contrast sums can all be right while the picture is still wrong — every
+fault in the list above was found by looking, and only then written down as a check. It
+renders the finished PDF through pdf.js rather than the photograph that went into it,
+because half of what makes a page is vector drawn afterwards and appears in no capture.
 
 A last, smaller probe backs the claim made further down that `js/geo.js` can simply be
 deleted. It needs a copy of `index.html` with that one script tag removed, which is **not**
@@ -393,14 +397,19 @@ HarfBuzz in it — so text in a real text PDF would come out with the matras in 
 places. The **प्रिन्ट** button is there as a fallback, and the browser's own print engine
 does produce a proper text PDF if that is what you want.
 
+A full reading runs to 41 A4 pages and about nine megabytes.
+
 **What gets photographed.** Not the screen. The screen shows one of the sixteen वर्ग
 charts, one of the four दशा panes, and nine of the 782 विंशोत्तरी rows — the rest are a
 click away. `buildCopy` makes a detached copy of the report at a fixed 780px with
 everything open, every row expanded and all sixteen charts drawn, so the file holds the
-whole reading. A full one runs to about forty A4 pages and seven or eight megabytes.
+whole reading.
 
-The copy is also forced to the light palette whatever theme the visitor is reading in. A
-dark theme on A4 is a sheet of ink.
+The copy is also forced to the manuscript palette — vermilion and sepia on cream —
+whatever theme the visitor is reading in. A dark theme on A4 is a sheet of ink, and worse:
+the page breaks are found by looking for rows of the page's own colour, so a copy that came
+out dark would have no gaps at all. `.pdf-doc` therefore restates every colour `:root`
+sets, and `test/t-page.js` fails if one is added to the theme and forgotten here.
 
 **Where the pages end.** This is the part worth knowing about. The obvious approach is to
 measure the copy in the browser and cut between its boxes — that was built first, and it
@@ -412,7 +421,29 @@ browser's, so every break planned against the DOM landed somewhere else in the f
 So the pages are planned against the rendered pixels instead. A band of the report is
 photographed, the ink in each row is counted, and the page ends on a row that has none — a
 gap the picture really has. A row crossed only by a table's side rule still counts as a
-gap, since cutting a vertical line hurts nothing. Two consequences:
+gap, since cutting a vertical line hurts nothing — that tolerance is the `gutter`.
+
+Three things turn out to be needed on top of that, each because the plain rule produced a
+visible fault in a rendered page:
+
+- **A gap is not uniformly empty.** Its first rows still carry the descenders of the line
+  above and its last rows already carry the tops of the line below, a handful of pixels
+  each and well under the gutter. Break on the lowest row that passes and the tops of the
+  next line are printed at the foot of the page that is ending — a row of faint marks under
+  the last line of a table. `settle` moves the break into the quiet middle of the gap,
+  where the ink is at the floor the furniture sets.
+- **A short line can pass for white space.** The four letters of a heading like केतु cover
+  perhaps thirty of the 780 samples in a row, and the thin part of them fewer than the
+  gutter, so by the gutter alone a heading is a fine place to end a page. One did, through
+  the middle of the word. `isGap` asks two further questions: is this row at the lowest ink
+  for a line and a half around it, and is the run of such rows several deep? A glyph's
+  waist fails both.
+- **The last page should not hold two lines.** A reading ends where it ends, but a page
+  carrying one paragraph inside a full border reads as a fault in the document. When the
+  tail comes out under a third of a page, the break before it moves up to the gap nearest
+  the middle and the final two pages share the work.
+
+Two further consequences:
 
 - Anything that must not be split carries a faint tint (`--surface-2`, the colour the site
   already uses for its cards). A tinted block has no background row inside it, so no break
@@ -432,13 +463,45 @@ The report is photographed in bands of about five pages rather than in one piece
 canvas a full reading would be a third of a gigabyte of RGBA, which a phone will refuse to
 allocate. Each band is drawn, cut into pages and released before the next is taken.
 
-**What it does not do.** A table continued onto the next page does not repeat its heading
-row. Nothing in the pixels says which table a page is in, and the DOM cannot be asked
+**The paper and the border.** `js/pdfart.js` holds everything decorative, and it is kept
+away from `js/pdf.js` on purpose: a decorated background has ink in every row, so painted on
+before the pages were planned it would mean no gap is ever found and every page is cut
+through the text — the very fault the module exists to prevent. Nothing in it is ever
+photographed. The report is captured on flat parchment, the pages are planned from that,
+and only then is the ornament laid over the finished page in two passes.
+
+The *wash* is a half-resolution picture of aged paper and the मण्डल watermark, composited
+in `multiply`. Multiply can only darken, and every pixel of the wash is floored at
+`WASH_FLOOR`, so no part of it may darken the page by more than about a tenth: सिन्दूर text
+on cream measures 14.6:1 before the wash and 12.3:1 under the heaviest part of it, both well
+inside AAA. `test/pdf-probe.html` measures that rather than assuming it. Three sheets are
+cycled so forty pages do not all carry the same blot in the same corner; the मण्डल is the
+same on each, since a watermark that wandered would read as a fault.
+
+The *frame* — the border rules, the corner lotuses, the rosette at the head, the folio
+lozenge at the foot — is vector drawn straight into the PDF after the image. It lives in
+the margins, which hold no text, and being vector it stays crisp at any zoom and costs a few
+hundred bytes rather than a few hundred KB. The corner lotuses are quarter-fans struck from
+the corner of the inner rule, so their radius is the whole of what keeps them off the text;
+`test/t-pdf.js` checks it against the distance to the content box, because the first version
+was drawn wide enough to lie across the top row of a table.
+
+The running head and the folio are Devanagari, which jsPDF's core fonts cannot set and it
+has no shaper for. A canvas can shape it, so those few words of furniture are drawn there
+and placed as small transparent PNGs — a couple of KB each, against the hundreds a font
+subset would add.
+
+**What it does not do.** The file is large: 41 pages of photographs with a textured
+background is about nine megabytes however the JPEG quality is set, because a parchment
+page costs real bits everywhere where a flat white one costs almost none. `QUALITY` in
+`js/pdf.js` is the lever; **प्रिन्ट** remains the way to a small text PDF.
+
+A table continued onto the next page does not repeat its heading row. Nothing in the pixels says which table a page is in, and the DOM cannot be asked
 because its layout is not the one in the picture. For the long विंशोत्तरी tree that means
 twenty-odd pages of दशानाथ / देखि / सम्म / वर्ष columns with the heading on the first
 alone.
 
-### Visit counter### Visit counter
+### Visit counter
 
 Out of the box the counter records visits **in each visitor's own browser**. A browser
 cannot keep a shared tally on its own.

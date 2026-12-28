@@ -170,3 +170,28 @@ var colourish = Object.keys(root).filter(function (v) {
 var uncovered = colourish.filter(function (v) { return !pdfPal[v]; });
 ok(colourish.length + ' theme colours, all restated for paper',
    uncovered.length === 0, uncovered.join(', '));
+
+/* js/pdf.js finds the gaps between blocks by looking for rows
+   of the page's own colour, and keeps a heading with what it
+   heads by tinting the pair so there is no such row inside it.
+   The tint therefore has to differ from the paper by more than
+   inkProfile's tolerance of 4 on some channel — and by as
+   little else as possible, since it is meant to be invisible. */
+head('The keep-together tint is faint but not invisible to the page plan');
+function chan(h) {
+  return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16),
+          parseInt(h.substr(5, 2), 16)];
+}
+var paperHex = /--surface:\s*(#[0-9a-f]{6})/i.exec(css.slice(css.indexOf('.pdf-doc {')));
+var keepHex = /\.pdf-doc \.pdf-keep \{ background: (#[0-9a-f]{6})/i.exec(css);
+ok('both colours are declared', !!paperHex && !!keepHex,
+   (paperHex && paperHex[1]) + ' vs ' + (keepHex && keepHex[1]));
+if (paperHex && keepHex) {
+  var pc = chan(paperHex[1]), kc = chan(keepHex[1]);
+  var widest = Math.max(Math.abs(pc[0] - kc[0]), Math.abs(pc[1] - kc[1]),
+                        Math.abs(pc[2] - kc[2]));
+  ok('the tint clears the ink tolerance of 4', widest > 4,
+     'widest channel apart by ' + widest);
+  ok('but stays faint enough not to read as a panel', widest <= 14,
+     'widest ' + widest);
+}

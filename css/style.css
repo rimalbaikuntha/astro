@@ -994,9 +994,14 @@ tr.row-weak td { color: var(--muted); }
    colour, so a block that is tinted all the way through has no
    row a break could land on — which is how a chart keeps its
    heading, and a heading keeps the paragraph under it. */
-.pdf-doc .chart-card,
-.pdf-doc .pdf-keep { background: var(--surface-2); }
-.pdf-doc .pdf-keep { padding: 1px 0 8px; }
+.pdf-doc .chart-card { background: var(--surface-2); }
+
+/* The tint only has to be found, not seen.  It is read off the
+   canvas before any compression, so three or four values are
+   plenty — and a block that is only half filled, such as the
+   last of a pair of cards, would otherwise show the empty half
+   as a panel of colour that means nothing. */
+.pdf-doc .pdf-keep { background: #f7efda; padding: 1px 0 8px; }
 .pdf-doc .pdf-keep > :first-child { margin-top: 0; }
 
 /* the side-by-side pairs */
@@ -1024,6 +1029,16 @@ tr.row-weak td { color: var(--muted); }
 /* what is left stacks: two cards side by side would be two
    blocks sharing one band of the page, and a break between them
    would mean nothing */
-.pdf-doc .phala-card { border-bottom: 1px solid var(--line); }
+/* Three places in the report draw their hairlines by showing a
+   backing colour through a 1px grid gap.  html2canvas has no
+   grid, so the gap is not where the stylesheet put it — and
+   anywhere a cell does not cover, such as the empty half of the
+   last pair of ग्रह cards, the backing colour comes out as a
+   panel of tan that means nothing.  On paper the cells rule
+   themselves and the backing goes. */
+.pdf-doc .phala-grid, .pdf-doc .c-list,
+.pdf-doc .k-summary { background: var(--surface); gap: 0; }
+.pdf-doc .phala-card { border: 1px solid var(--line); }
+.pdf-doc .c-list > * { border-bottom: 1px solid var(--line); }
 .pdf-doc .phala-card .pn { margin-right: 8px; }
 .pdf-doc .jaimini-pair > * { margin-bottom: 14px; }

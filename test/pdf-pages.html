@@ -20,13 +20,14 @@
 <body><pre id="out">rendering…</pre><div id="imgs"></div>
 <iframe id="f" src="../index.html" style="width:1100px;height:800px;border:0"></iframe>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<!-- the worker as a plain script, not a Worker: a file:// page may
+     not spawn one from a CDN, and pdf.js falls back to running it
+     in-page when it finds the global already loaded -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-var WANT = [1, 2, 20, 39];      /* 1-based page numbers */
+var WANT = [1, 2, 11, 40, 41];      /* 1-based page numbers */
 var QUALITY = 0;                /* 0 keeps the module's own */
-var ZOOM = 1.45;                /* render scale, 1 = 72 dpi */
+var ZOOM = 1.5;                /* render scale, 1 = 72 dpi */
 var LOG = [], blob = null;
 
 document.getElementById('f').onload = function () {

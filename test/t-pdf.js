@@ -29,6 +29,50 @@ function LOG_FORCED(name, n) {
      n + ' page' + (n === 1 ? '' : 's') + ' cut through an unbreakable block');
 }
 
+  /* Nothing of the next line may be left on the page that is
+     ending.  Inside the gap a break lands in, the first rows
+     still carry the tails of the line above and the last rows
+     already carry the tops of the line below — a handful of
+     samples each, well under the gutter, so either will pass for
+     a gap.  Whatever runs through the whole gap (a table's side
+     rules) sets the floor, and the quiet stretch at that floor
+     is the part belonging to neither line.  The break may sit
+     anywhere at or above the end of that stretch; below it, the
+     tops of the next line are printed at the foot of this page,
+     which is what this looked like before.
+
+     The foot of the last page is not a break — it is where the
+     reading stops — so it is not held to this. */
+  function isGapT(ink, i) {
+    var n = ink.length, lo = Math.max(0, i - 48), hi = Math.min(n - 1, i + 48);
+    var fl = ink[lo], k, run = 1;
+    for (k = lo; k <= hi; k++) { if (ink[k] < fl) fl = ink[k]; }
+    if (ink[i] > fl + 1) return false;
+    for (k = i - 1; k >= 0 && run < 4 && ink[k] <= fl + 1; k--) run++;
+    for (k = i + 1; k < n && run < 4 && ink[k] <= fl + 1; k++) run++;
+    return run >= 4;
+  }
+
+  function shaves(ink, top, cut, gutter) {
+    var n = ink.length, lo = cut, hi = cut;
+    var base, i, a = -1, qa = -1, qb = -1, quiet;
+    if (cut <= 0 || cut >= n) return false;
+    if (ink[cut] > gutter || ink[cut - 1] > gutter) return false;  /* forced */
+    while (lo > top && ink[lo - 1] <= gutter) lo--;
+    while (hi + 1 < n && ink[hi + 1] <= gutter) hi++;
+    base = ink[lo];
+    for (i = lo; i <= hi; i++) { if (ink[i] < base) base = ink[i]; }
+    for (i = lo; i <= hi + 1; i++) {
+      quiet = i <= hi && ink[i] <= base + 1;
+      if (quiet && a < 0) a = i;
+      if (!quiet && a >= 0) {
+        if (qa < 0 || (i - a) > (qb - qa + 1)) { qa = a; qb = i - 1; }
+        a = -1;
+      }
+    }
+    return qa >= 0 && cut > qb + 1;
+  }
+
 /* ---- the invariants, checked over any plan ---- */
 function audit(name, ink, pageRows, opts) {
   var plan = P.planFromInk(ink, pageRows, opts);
@@ -37,8 +81,7 @@ function audit(name, ink, pageRows, opts) {
 
   ok(name + ': there are pages', pages.length > 0, pages.length + ' pages');
 
-  /* THE rule.  A page is meant to open on ink — blank rows are
-     skipped — so it is the foot of the page that must land in a
+  /* THE rule.  It is the foot of the page that must land in a
      gap.  Cutting through ink is allowed in one case only: when
      the page holds no gap at all, because the thing on it is
      taller than a page and has to be cut somewhere. */
@@ -54,11 +97,36 @@ function audit(name, ink, pageRows, opts) {
   ok(name + ': no page ends on a row with ink', bad === 0, bad + ' cut through ink');
   if (forced) LOG_FORCED(name, forced);
 
+  /* A page opens in the quiet middle of the gap it was cut
+     from, so a sliver of white at the top is the design.  A lot
+     of white is not: that would mean a break was taken far
+     above the content it belongs to. */
   bad = 0;
+  var worstLead = 0;
   for (i = 0; i < pages.length; i++) {
-    if (pages[i].top > 0 && ink[pages[i].top] <= gutter) bad++;
+    var lead = 0;
+    for (y = pages[i].top; y < pages[i].bottom && ink[y] <= gutter; y++) lead++;
+    if (lead > worstLead) worstLead = lead;
+    if (lead > pageRows * 0.1) bad++;
   }
-  ok(name + ': every page opens on ink, not whitespace', bad === 0, bad + ' start blank');
+  ok(name + ': no page opens on a band of whitespace', bad === 0,
+     bad + ' start blank, worst lead ' + worstLead + ' rows');
+
+  bad = 0;
+  for (i = 0; i < pages.length - 1; i++) {
+    if (shaves(ink, pages[i].top, pages[i].bottom, gutter)) bad++;
+  }
+  ok(name + ': no break shaves the tops off the next line', bad === 0,
+     bad + ' broke below the quiet of its gap');
+
+  /* and a break may not sit in the waist of a short line */
+  bad = 0;
+  for (i = 0; i < pages.length - 1; i++) {
+    var cb2 = pages[i].bottom;
+    if (cb2 > 0 && cb2 < ink.length && ink[cb2] <= gutter && !isGapT(ink, cb2)) bad++;
+  }
+  ok(name + ': no break sits in the middle of a short line', bad === 0,
+     bad + ' broke on a glyph waist');
 
   bad = 0;
   for (i = 0; i < pages.length; i++) {
@@ -166,11 +234,129 @@ head('Degenerate input is refused rather than looped over');
 eq('no page height', P.planFromInk(band(rows(5, 30, 8)), 0, {}).pages.length, 0);
 eq('no rows', P.planFromInk([], 1137, {}).pages.length, 0);
 
+head('A break does not shave the tops off the next line');
+/* What a table of Devanagari dates really looks like down a
+   column of pixels: the side rules put six samples in every row
+   of the whole table, each line of text fades in and out through
+   a couple of rows that hold only the tops and tails of a few
+   glyphs, and the clear space between two lines is six rows of
+   nothing but the rules.  Everything but the body of the line is
+   under a gutter of ten, so the naive break — the lowest row
+   that passes for a gap — lands on the tops of the next line and
+   leaves them printed at the foot of the page before. */
+var fringe = [], fi, fj;
+for (fi = 0; fi < 60; fi++) {
+  fringe.push(10); fringe.push(18);             /* tops of the line */
+  for (fj = 0; fj < 26; fj++) fringe.push(60);  /* the line itself */
+  fringe.push(18); fringe.push(10);             /* tails below it */
+  for (fj = 0; fj < 6; fj++) fringe.push(6);    /* side rules only */
+}
+for (fi = 0; fi < 600; fi++) fringe.push(0);
+
+var fr = audit('fringed', fringe, 400, { gutter: 20 });
+var onFringe = 0, fk;
+for (fk = 0; fk < fr.pages.length - 1; fk++) {
+  var cb = fr.pages[fk].bottom;
+  if (fringe[cb] !== 6 || fringe[cb - 1] !== 6) onFringe++;
+}
+ok('every break sits among the side rules alone', onFringe === 0,
+   onFringe + ' of ' + (fr.pages.length - 1) +
+   ' broke on a glyph top or tail');
+
+/* and the naive rule — the lowest row that passes for a gap —
+   is what it is being saved from */
+var naive = 0;
+for (fk = 0; fk < fr.pages.length - 1; fk++) {
+  var t = fr.pages[fk].top, lim = Math.min(t + 400, fringe.length - 1), z3;
+  for (z3 = lim; z3 > t; z3--) { if (fringe[z3] <= 20) break; }
+  if (fringe[z3] !== 6) naive++;
+}
+ok('where the naive rule would have landed on the next line',
+   naive > 0, naive + ' of ' + (fr.pages.length - 1) + ' would have shaved');
+
+head('A four-letter heading is not a place to end a page');
+/* What a short heading looks like down a column of pixels: the
+   page is a run of full-width table rows, then a gap, then a
+   heading of four letters whose thin rows put fewer samples on
+   the page than the gutter allows — the real gap is a line
+   further down.  By the gutter alone the heading is a fine
+   place to break, and one page did break there, through the
+   middle of the word. */
+var waist = [], wi, wj;
+for (wi = 0; wi < 31; wi++) {
+  for (wj = 0; wj < 26; wj++) waist.push(300);   /* a full line */
+  for (wj = 0; wj < 10; wj++) waist.push(4);     /* the real gap */
+  waist.push(26); waist.push(26); waist.push(26);
+  waist.push(9); waist.push(5); waist.push(9);   /* a short heading */
+  waist.push(26); waist.push(26);                /*   and its waist */
+}
+for (wi = 0; wi < 600; wi++) waist.push(0);
+
+/* 44 rows to a block, and a page of 220 is five of them — so
+   the foot of the page falls just after a heading and the
+   nearest thing above it that passes for a gap is the thin
+   middle of the word.  Thirty-one blocks leaves a thin tail as
+   well, which puts the same question to the balancing of the
+   last two pages, where the break is chosen by nearness to the
+   middle rather than by scanning up from the foot. */
+var wp = audit('waisted', waist, 220, { gutter: 10 });
+var inWaist = 0, wk;
+for (wk = 0; wk < wp.pages.length - 1; wk++) {
+  if (waist[wp.pages[wk].bottom] !== 4) inWaist++;
+}
+ok('every break is among the rules, not in the heading', inWaist === 0,
+   inWaist + ' of ' + (wp.pages.length - 1) + ' broke inside a word');
+
+head('The last page is not left holding two lines');
+/* 55 rows of 38 is 2090, which at 1000 to a page leaves a tail
+   of about 90 — a sheet with a full border round two lines of
+   text.  The break before it should move up and let the two
+   share. */
+var thin = band(rows(55, 30, 8), 600);
+var un = P.planFromInk(thin, 1000, { gutter: 0, balance: false });
+var bal = P.planFromInk(thin, 1000, { gutter: 0 });
+var unTail = un.pages[un.pages.length - 1];
+var balTail = bal.pages[bal.pages.length - 1];
+ok('left alone the tail is a sliver',
+   unTail.bottom - unTail.top < 1000 * 0.35,
+   (unTail.bottom - unTail.top) + ' rows');
+eq('balancing does not change the page count', bal.pages.length, un.pages.length);
+ok('but the last page is now a reasonable one',
+   balTail.bottom - balTail.top >= 1000 * 0.35,
+   (balTail.bottom - balTail.top) + ' rows');
+ok('and so is the one before it',
+   bal.pages[bal.pages.length - 2].bottom - bal.pages[bal.pages.length - 2].top
+     >= 1000 * 0.35,
+   (bal.pages[bal.pages.length - 2].bottom -
+    bal.pages[bal.pages.length - 2].top) + ' rows');
+ok('the reading still ends in the same place',
+   balTail.bottom === unTail.bottom, '');
+audit('balanced', thin, 1000, { gutter: 0 });
+
+/* a last page that is already full enough is left alone */
+var full = band(rows(52, 30, 8), 600);
+var fp = P.planFromInk(full, 1000, { gutter: 0 });
+var fu = P.planFromInk(full, 1000, { gutter: 0, balance: false });
+ok('a last page that is decently full is not re-cut',
+   fp.pages[fp.pages.length - 1].top === fu.pages[fu.pages.length - 1].top,
+   (fp.pages[fp.pages.length - 1].bottom -
+    fp.pages[fp.pages.length - 1].top) + ' rows');
+
+/* a reading of one page has nothing to balance against */
+var one = band(rows(8, 30, 8), 600);
+eq('a single page is left as it is', P.planFromInk(one, 1000, {}).pages.length, 1);
+
+/* mid-document bands must not be balanced: their last page is
+   dropped and re-cut by the next band anyway */
+var midBand = P.planFromInk(band(rows(100, 30, 8)), 1000, { gutter: 0 });
+ok('a band that has not reached the end is not balanced',
+   midBand.atEnd === false, '');
+
 head('The real geometry');
 var G = P.geometry();
-ok('a page holds about 1122 css px', Math.abs(G.pageCss - 1122.333) < 0.01,
+ok('a page holds about 1096 css px', Math.abs(G.pageCss - 1096.333) < 0.01,
    G.pageCss.toFixed(3));
-eq('which is 2244 rows at scale 2', G.pageRows, 2244);
+eq('which is 2192 rows at scale 2', G.pageRows, 2192);
 ok('the content box is 180mm wide', P.PAGE.box.w === 180, '');
 ok('and sits inside the inner rule',
    P.PAGE.box.x > P.PAGE.inner && P.PAGE.inner > P.PAGE.outer, '');
@@ -201,6 +387,19 @@ ok('the frame sits outside the content box',
    A.LAYOUT.inner + 0.5 <= A.LAYOUT.box.x, '');
 ok('the ornament agrees with the page plan',
    A.layout(P.CSS_W, P.SCALE).pageRows === G.pageRows, '');
+
+/* the fault a page of tables found at once: a corner lotus
+   struck wider than the margin lies across the first row of
+   whatever is printed under it */
+var LY = A.LAYOUT, reach = Math.min(
+  Math.sqrt(Math.pow(LY.box.x - LY.inner, 2) + Math.pow(LY.box.y - LY.inner, 2)),
+  Math.sqrt(Math.pow(LY.box.x - LY.inner, 2) +
+            Math.pow((LY.h - LY.inner) - (LY.box.y + LY.box.h), 2)));
+ok('no corner lotus can reach the content box', LY.fan.outer < reach,
+   'fan ' + LY.fan.outer + 'mm, box corner ' + reach.toFixed(2) + 'mm away');
+ok('the head and foot margins match, so all four are alike',
+   LY.box.y - LY.inner === (LY.h - LY.inner) - (LY.box.y + LY.box.h),
+   (LY.box.y - LY.inner) + 'mm');
 
 /* the arc helper: a quarter turn is a quarter turn */
 var q = A.arc(0, 0, 10, 0, Math.PI / 2);

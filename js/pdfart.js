@@ -55,16 +55,26 @@
     w: 210, h: 297,
     outer: 7,                                 /* heavy rule, inset */
     inner: 10,                                /* light rule, inset */
-    box:   { x: 15, y: 22, w: 180, h: 259 },  /* where the report goes */
+    box:   { x: 15, y: 22, w: 180, h: 253 },  /* where the report goes */
     head:  17.4,                              /* running head, centre line */
-    folio: 287                                /* folio lozenge, centre line */
+    folio: 287,                               /* folio lozenge, centre line */
+
+    /* The corner lotuses are quarter-fans struck from the corner
+       of the inner rule, so their radius is the whole of what
+       keeps them off the text: anything wider than the distance
+       from that corner to the corner of the content box lies
+       across the first line of whatever is printed under it.
+       That distance is hypot(15-10, 22-10) = 13 at all four, the
+       foot margin having been set to match the head for exactly
+       this reason. */
+    fan:   { outer: 12.4, inner: 8.4 }
   };
 
   /* No pixel of the wash may fall below this, out of 255.  It is
      the whole of the promise that the ornament does not touch
      the text: the darkest the paper can make anything is
-     228/255, a little over a tenth. */
-  var WASH_FLOOR = 228;
+     232/255, about a eleventh. */
+  var WASH_FLOOR = 232;
 
   function css(c, a) {
     return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
@@ -117,7 +127,7 @@
     for (i = 0; i < 54; i++) {
       var cx = r() * w, cy = r() * h;
       var rad = (0.06 + r() * 0.20) * w;
-      var a = (0.012 + r() * 0.030).toFixed(4);
+      var a = (0.009 + r() * 0.022).toFixed(4);
       var g = x.createRadialGradient(cx, cy, 0, cx, cy, rad);
       g.addColorStop(0, css(INK.wash, a));
       g.addColorStop(1, css(INK.wash, 0));
@@ -127,7 +137,7 @@
     var v = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.30,
                                    w / 2, h / 2, Math.max(w, h) * 0.72);
     v.addColorStop(0, css(INK.wash, 0));
-    v.addColorStop(1, css(INK.wash, 0.070));
+    v.addColorStop(1, css(INK.wash, 0.048));
     x.fillStyle = v;
     x.fillRect(0, 0, w, h);
   }
@@ -220,7 +230,7 @@
     x.fillStyle = '#ffffff';
     x.fillRect(0, 0, w, h);
     mottle(x, w, h, seed);
-    mandala(x, w / 2, h / 2, w * 0.345, 0.085);
+    mandala(x, w / 2, h / 2, w * 0.345, 0.055);
     floorAt(x, w, h, WASH_FLOOR);
     return c;
   }
@@ -282,7 +292,7 @@
      the inner rule.  a0 is where its quarter-turn begins, so the
      same construction serves all four. */
   function cornerFan(pdf, cx, cy, a0) {
-    var RA = 19, RB = 13.2, i;
+    var RA = LAYOUT.fan.outer, RB = LAYOUT.fan.inner, i;
     pdf.setLineWidth(0.35);
     draw(pdf, arc(cx, cy, RA, a0, a0 + Math.PI / 2), 'S');
     draw(pdf, arc(cx, cy, RB, a0, a0 + Math.PI / 2), 'S');
@@ -292,8 +302,18 @@
                        RB, RA, Math.PI / 15), 'S');
     }
     var a = a0 + Math.PI / 4;
-    pdf.circle(cx + Math.cos(a) * (RA + 2.6), cy + Math.sin(a) * (RA + 2.6), 0.75, 'F');
-    pdf.circle(cx + Math.cos(a) * (RB - 3.1), cy + Math.sin(a) * (RB - 3.1), 0.55, 'F');
+    pdf.circle(cx + Math.cos(a) * RB * 0.5, cy + Math.sin(a) * RB * 0.5, 0.6, 'F');
+
+    /* a tassel of beads running away along each rule, which is
+       margin whichever corner this is */
+    for (i = 0; i < 2; i++) {
+      var dir = a0 + i * Math.PI / 2, k;
+      for (k = 0; k < 3; k++) {
+        var r = RA + 3.4 + k * 3.3;
+        pdf.circle(cx + Math.cos(dir) * r, cy + Math.sin(dir) * r,
+                   0.62 - k * 0.14, 'F');
+      }
+    }
   }
 
   /* The eight-petalled rosette that sits astride the top rule. */
